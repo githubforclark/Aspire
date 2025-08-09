@@ -1,0 +1,374 @@
+/* --- 璀璨星辰节点系统 CSS --- */
+
+.strategy-node {
+    background: var(--theme-surface);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    min-width: 280px;
+    max-width: 320px;
+    position: relative;
+    overflow: hidden;
+    font-family: inherit;
+    
+    /* 基础动画 */
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: center;
+    
+    /* 基础阴影 */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.strategy-node:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.strategy-node.selected {
+    border-color: var(--node-color, #4682d0);
+    box-shadow: 0 0 20px var(--node-color, #4682d0)40;
+}
+
+.strategy-node.expanded {
+    max-width: 380px;
+    min-height: 200px;
+}
+
+/* === 节点头部 === */
+.node-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    background: linear-gradient(135deg, var(--theme-surface-light), var(--theme-surface));
+}
+
+.node-type-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.node-type-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: var(--node-color, #4682d0)20;
+    font-size: 14px;
+}
+
+.node-type-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--theme-text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.node-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 12px;
+}
+
+.action-btn:hover {
+    background: var(--node-color, #4682d0)20;
+    color: var(--node-color, #4682d0);
+    transform: scale(1.1);
+}
+
+.action-btn.delete-node:hover {
+    background: #dc354520;
+    color: #dc3545;
+}
+
+/* === 节点内容 === */
+.node-content {
+    padding: 16px;
+    min-height: 60px;
+}
+
+.content-text {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--theme-text);
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.content-description {
+    font-size: 0.85rem;
+    color: var(--theme-text-secondary);
+    line-height: 1.3;
+    font-style: italic;
+}
+
+/* === 扩展区域 === */
+.node-expansion {
+    border-top: 1px solid var(--border-color);
+    background: var(--theme-surface-light);
+    animation: expansion-slide-down 0.3s ease;
+}
+
+@keyframes expansion-slide-down {
+    from { max-height: 0; opacity: 0; }
+    to { max-height: 200px; opacity: 1; }
+}
+
+.expansion-content {
+    padding: 12px 16px;
+}
+
+.quick-stats {
+    display: flex;
+    gap: 16px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--theme-text-secondary);
+}
+
+.stat-item i {
+    font-size: 12px;
+    color: var(--node-color, #4682d0);
+}
+
+/* === 节点页脚 === */
+.node-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-color);
+    background: var(--theme-surface-light);
+}
+
+/* === 重要度指示器 === */
+.importance-meter {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+}
+
+.importance-meter.animated .meter-bar {
+    animation: meter-pulse 2s ease-in-out infinite;
+}
+
+.importance-meter.hovered .meter-bar {
+    transform: scaleY(1.2);
+}
+
+.meter-bar {
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--border-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0.3;
+}
+
+.meter-bar.filled {
+    opacity: 1;
+    background: var(--node-color, #4682d0);
+}
+
+.meter-bar.level-1.filled { background: #6c757d; }
+.meter-bar.level-2.filled { background: var(--node-color, #4682d0); }
+.meter-bar.level-3.filled { background: #ffa500; }
+.meter-bar.level-4.filled { background: #dc3545; }
+
+.meter-bar:hover {
+    transform: scaleY(1.3);
+    opacity: 0.8;
+}
+
+@keyframes meter-pulse {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.1); }
+}
+
+/* === 概率指示器 === */
+.probability-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--theme-surface);
+}
+
+.probability-icon {
+    font-size: 14px;
+    color: var(--node-color, #4682d0);
+}
+
+.probability-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.probability-value {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--theme-text);
+}
+
+.probability-label {
+    font-size: 0.7rem;
+    color: var(--theme-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.probability-pulse {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 6px;
+    background: var(--node-color, #4682d0);
+    opacity: 0;
+    animation: probability-pulse 3s ease-in-out infinite;
+}
+
+/* 概率强度变化 */
+.probability-indicator.very-high .probability-pulse {
+    animation-duration: 1s;
+    background: #dc3545;
+}
+
+.probability-indicator.high .probability-pulse {
+    animation-duration: 1.5s;
+    background: #ffa500;
+}
+
+.probability-indicator.medium .probability-pulse {
+    animation-duration: 2s;
+    background: var(--node-color, #4682d0);
+}
+
+.probability-indicator.low .probability-pulse {
+    animation-duration: 2.5s;
+    background: #6c757d;
+}
+
+.probability-indicator.very-low .probability-pulse {
+    animation-duration: 3s;
+    background: #6c757d;
+    opacity: 0.1;
+}
+
+@keyframes probability-pulse {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50% { opacity: 0.2; transform: scale(1.05); }
+}
+
+/* === 增强型连接点 === */
+.strategy-handle.enhanced {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--node-color, #4682d0);
+    background: var(--theme-surface);
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.strategy-handle.enhanced:hover {
+    transform: scale(1.3);
+    box-shadow: 0 0 10px var(--node-color, #4682d0)60;
+}
+
+.strategy-handle.enhanced.target {
+    top: -6px;
+}
+
+.strategy-handle.enhanced.source {
+    bottom: -6px;
+}
+
+.handle-indicator {
+    width: 4px;
+    height: 4px;
+    background: var(--node-color, #4682d0);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* === 状态指示器 === */
+.selection-indicator {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border: 2px solid var(--node-color, #4682d0);
+    border-radius: 14px;
+    pointer-events: none;
+    animation: selection-glow 2s ease-in-out infinite;
+}
+
+@keyframes selection-glow {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.02); }
+}
+
+.drag-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--node-color, #4682d0)10;
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+/* === 主题适配 === */
+.light-theme .strategy-node {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.light-theme .strategy-node:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.light-theme .node-header {
+    background: linear-gradient(135deg, #ffffff, #f8f9fa);
+}
+
+.light-theme .meter-bar {
+    background: rgba(0,0,0,0.1);
+}
+
+.light-theme .probability-indicator {
+    background: #ffffff;
+    border: 1px solid rgba(0,0,0,0.05);
+}

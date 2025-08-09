@@ -1,0 +1,831 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"> -->
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/bootstrap-table/1.20.2/bootstrap-table.css">
+<!-- Latest compiled and minified CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/css/bootstrap-select.min.css">
+<!-- 富文本 -->
+<link rel="stylesheet" href="{% static 'css/editor.css' %}">
+<style>
+body {background-color: #F0F4F7; color: #7A839E;}
+#content{
+    margin-left: 200px;
+}
+.modal-content{background-color:#F0F4F7;}
+
+#proposal_d_list li{
+    list-style-type: none;
+}
+.decision-process {
+display: flex;
+align-items: center;
+justify-content: center;
+padding-left: 40px;
+padding-right: 40px;
+}
+
+#sidebar-person{
+    height: 100%;
+    margin-left: 70px;
+    position:fixed;
+    z-index: 9997;
+    background-color: #F0F4F7;
+}
+
+.step {
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+
+.circle {
+width: 50px;
+height: 50px;
+border: 2px solid #000;
+border-radius: 50%;
+text-align: center;
+line-height: 50px;
+font-size: 20px;
+}
+
+.completed .circle {
+background-color: green;
+border-color: green;
+color: #fff;
+}
+.current .circle {
+background-color: #FFC107;
+border-color: #FFC107;
+
+}
+
+.line {
+flex: 1;
+border-top: 2px solid #000;
+}
+
+.prop_cont{
+    border-left: solid 5px #DBB688;
+    padding-left: 20px;
+    background-color: #e2e2e2;
+}
+
+/* 侧边栏 */
+.sidebar-func-li{
+    transform: rotate(180deg);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    text-transform: uppercase; 
+    color: white !important;
+}
+
+nav.sidebar {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    height: 100%;
+    background: none repeat scroll 0 0 black;
+    color: white;
+    padding: 20px 10px;
+    z-index: 9999;
+}
+
+nav.sidebar a#justify-icon {
+    outline: 0;
+    color: white;
+    font-size: 24px;
+    font-style: normal;
+}
+
+nav.sidebar ul {
+    margin: 0;
+    padding: 0;
+    margin-top: 60px;
+}
+
+nav.sidebar ul li {
+    margin: 0;
+    padding: 0;
+    margin-top: 20px;
+    list-style-type: none;
+}
+
+nav.sidebar ul li a.expandable {
+    outline: 0;
+    color: white;
+    text-decoration: none;
+    font-size: 20px;
+}
+
+nav.sidebar ul li a.expandable:hover {
+    color: #bbbbbb;
+}
+
+nav.sidebar ul li a.expandable span.expanded-element {
+    margin-left: 2px;
+    display: none;
+    font-size: 11px;
+    position: relative;
+    bottom: 2px;
+}
+
+nav.sidebar ul li.active {
+    background: none repeat scroll 0 0 black;
+    border-radius: 4px;
+    text-align: center;
+    margin-left: -4px;
+    padding: 4px;
+}
+
+nav.sidebar ul li.active a.expandable {
+    color: white !important;
+}
+
+nav.sidebar ul li.active a.expandable:hover {
+    color: white !important;
+}
+
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background-color: rgba(0, 0, 0);
+    overflow: hidden;
+    transition: width 0.3s ease; /* 添加过渡效果 */
+    z-index: 9998;
+    color: white;
+    padding-left: 60px;
+}
+#overlay h1{
+    color: white;
+}
+
+.content-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 1; /* 设置一个较低的 z-index */
+    display: none;
+    z-index: 9997;
+}
+
+.secmenu_hr{
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border: 0.1px solid rgb(31, 31, 31);
+}
+
+.sidelist {
+    color: #ffffff !important;
+    font-size: 20px;   
+}
+
+.sideline{
+    margin-top: 20px;
+}
+
+.status-point {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+
+
+/* ------------------------------------------------ */
+#personcenter li{
+    margin-left: -40px;
+    margin-bottom: 20px;
+    font-size: 15px;
+
+    list-style-type: none;
+    color: #000000 ;
+}
+
+.profile {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    z-index: 1100; /* 确保置于页面顶层 */
+}
+.profile img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    top: 60px;
+    right: 0;
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    width: 140px; 
+}
+.profile-dropdown a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: black;
+}
+.profile-dropdown a:hover {
+    background: #f0f0f0;
+}
+
+
+
+.ticket-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+#ticket-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+.ticket-item {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+    width: 48%; /* Slightly less than 50% to allow for margin */
+    height: 140px;
+    margin: 1%;
+    text-align: left;
+    margin-bottom: 10px;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.ticket-header {
+    text-align: left;
+    /* font-weight: bold; */
+    margin-bottom: 5px;
+}
+.ticket_value{
+    float: right;
+}
+
+.ticket-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ticket-body p {
+    margin: 0;
+}
+
+.ticket-dec{
+    display: inline;
+}
+.ticket_badge {
+    float: left;
+}
+.ticket_count{
+    float: right;
+}
+
+
+
+
+.tickets_apply-list {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+}
+.ticket {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+    width: 48%; /* Slightly less than 50% to allow for margin */
+    height: 140px;
+    margin: 1%;
+    text-align: left;
+    margin-bottom: 10px;
+    position: relative;
+    box-sizing: border-box;
+}
+.ticket input[type="radio"] {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ticket .valid {
+    color: green;
+    border: 1px solid green;
+    padding: 2px;
+}
+
+/* .ticket-apply-dec{
+    display: inline;
+} */
+.quantity-container {
+    text-align: center;
+}
+.quantity {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+.quantity button {
+    width: 30px;
+    height: 30px;
+    margin: 0 10px;
+    font-size: 1.2em;
+    cursor: pointer;
+}
+.quantity input {
+    width: 40px;
+    text-align: center;
+}
+.error {
+    color: red;
+}
+
+</style>
+
+</head>
+
+<body>
+    <div class="wrapper d-flex align-items-stretch">
+        <div class="profile">
+            <img src="{% static 'img/E.jpg' %}" alt="User Avatar">
+            <div class="profile-dropdown">
+                <a href="#">消息</a>
+                <a href="{% url 'Users:personcenter' %}">个人中心</a>
+            </div>
+        </div>
+
+        <nav class='sidebar sidebar-menu-collapsed'>
+            <a href='#' id='justify-icon'>
+                <span class='glyphicon glyphicon-align-justify'></span><i class="bi bi-list"></i>
+            </a>
+            <ul>
+                <li><a class="sidebar-func-li" href="{% url 'TimeAdministration:todolist' %}">Alfred</a></li>
+                <hr>
+                <li><a class="sidebar-func-li" href="{% url 'RongeCity:Parliament' %}">Parliament</a></li>
+            </ul>
+
+            <a href='#' id='logout-icon' title='Logout'>
+                <span class='glyphicon glyphicon-off'></span>
+            </a>
+        </nav>
+
+        <div id="overlay">
+            <div>
+                <h1><strong>LONGLADDER<br>MODEL Essence</strong></h1>
+                <hr class="secmenu_hr">
+            </div>
+            <div class="row">
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:blue"></span><a class="sidelist" href="{% url 'PowerMarket:PowerMarket' %}">PowerMarket</a>
+                </div>
+                <div class="col-6 sideline"></div>
+
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:green"></span><a class="sidelist" href="{% url 'College:PowerMatrix' %}">PowerMatrix</a>
+                </div>
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:red"></span><a class="sidelist" href="{% url 'InvestmentDM:panlong' %}">Panlong</a>
+                </div>
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:rgb(95, 95, 95)"></span><a class="sidelist" href="{% url 'ForeignDM:F1' %}">FStrategy</a>
+                </div>
+                <div class="col-6 sideline"></div>
+                <div class="col-6 sideline">
+                    <a class="sidelist" href="{% url 'LongLadder:TEST' %}">TEST</a>
+                </div>
+
+            </div>
+        </div>
+        <div class="content-overlay" id="content-overlay"></div> <!-- 添加内容遮罩层 -->
+
+
+        <!-- 功能 -->
+        <nav id="sidebar-person">
+            <div class="p-4">
+                <h3>Profile</h3>
+                <ul id="personcenter">
+                    <li><a href="{% url 'Users:personcenter' %}">Message</a></li>
+                    <hr>
+                    <li><a href="{% url 'Users:personcenter' %}">PersonCenter</a></li>
+                </ul>
+            </div>
+        </nav>
+
+
+        <!-- Page Content  -->
+        <div id="content" class="p-4 p-md-5 pt-5">
+            <div>
+                <h2 class="mb-4">Person Center</h2><small>Person Center(Gen1) Info in 2024</small>
+            </div>
+            <hr>
+
+            <h3>Tickets List</h3>
+            <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#ApplyTicketModal" onclick="showticketlistinfo()">
+                <i class="bi bi-infinity"></i>
+                Apply Tickets
+            </button>
+            <div class="ticket-list" id="tickets_list" >
+                <!-- 已得券列表 -->
+            </div>
+
+
+            <!-- 券展示 -->
+            <div class="modal fade" id="ApplyTicketModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="ApplyTicketModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document" >
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title" id="ApplyTicketModalLabel">Apply Tickets</h4>
+                            <button type="button" data-bs-dismiss="modal" aria-label="Close">
+                                <i class="bi bi-arrows-angle-contract"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <h3>奖励券列表</h3>
+                            <div id="apply_ticketsID" hidden></div>
+                            <div class="tickets_apply-list" id="tickets_apply_list">
+                                
+                            </div>
+
+                            <h3>兑现数量</h3>
+                            <div class="quantity">
+                                <button class="decrease" onclick="reduceQuantity()">-</button>
+                                <input type="number" value="0" class="apply_number" id="apply_number" readonly>
+                                <button class="increase" onclick="plusQuantity()">+</button>
+                            </div>
+                            <p id="error_message" class="error"></p>
+
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary" onclick="apply_tickets()">确定</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script src="https://cdn.bootcss.com/jquery/3.3.1/jquery.js"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/bootstrap.js' %}"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-table/1.20.2/bootstrap-table.js"></script>
+<!-- Latest compiled and minified JavaScript -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/js/bootstrap-select.min.js"></script>
+<!-- (Optional) Latest compiled and minified JavaScript translation files -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/js/i18n/defaults-zh_CN.min.js"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+
+</body>
+<script type="text/javascript">
+$(document).on("show.bs.modal", ".modal", function() {
+    // draggable 属性规定元素是否可拖动
+    $(this).draggable({
+        handle: ".modal-header", // 只能点击头部拖动
+        cursor: 'move' //光标呈现为指示链接的指针（一只手）,
+    });
+    $(this).css("overflow", "hidden"); // 防止出现滚动条，出现的话，你会把滚动条一起拖着走的
+});
+document.addEventListener('DOMContentLoaded', function() {
+    var profile = document.querySelector('.profile img');
+    var dropdown = document.querySelector('.profile-dropdown');
+
+    profile.addEventListener('click', function(event) {
+        dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        event.stopPropagation();
+    });
+
+    document.addEventListener('click', function() {
+        dropdown.style.display = 'none';
+    });
+
+    dropdown.addEventListener('click', function(event) {
+        event.stopPropagation();
+    });
+});
+
+// 解决403报错
+function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = jQuery.trim(cookies[i]);
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue =   decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+var csrftoken = getCookie('csrftoken');
+function csrfSafeMethod(method) {
+    // these HTTP methods do not require CSRF protection
+    return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+}
+$.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }
+});
+// 解决403报错
+    
+(function() {
+$(function() {
+    var sidebar = $(".sidebar");
+    var contentOverlay = $(".content-overlay"); // 获取内容遮罩层
+    var icon = $("#justify-icon");
+
+    var collapseMyMenu, expandMyMenu, hideMenuTexts, showMenuTexts;
+    expandMyMenu = function() {
+        return $("nav.sidebar").removeClass("sidebar-menu-collapsed").addClass("sidebar-menu-expanded");
+    };
+    collapseMyMenu = function() {
+        return $("nav.sidebar").removeClass("sidebar-menu-expanded").addClass("sidebar-menu-collapsed");
+    };
+
+    return $("#justify-icon").click(function(e) {
+        if ($(this).parent("nav.sidebar").hasClass("sidebar-menu-collapsed")) {
+            expandMyMenu();
+            $("#overlay").css({width: "800px"}); // 打开幕布
+            $(".content-overlay").show(); // 显示内容遮罩层
+            $(this).css({
+                transform: "rotate(90deg)",
+                color: "white",
+                fontSize: "24px",
+                fontStyle: "normal",
+                display: "block"
+            });
+        } else if ($(this).parent("nav.sidebar").hasClass("sidebar-menu-expanded")) {
+            collapseMyMenu();
+            $("#overlay").css({width: "0"}); // 关闭幕布
+            $(".content-overlay").hide(); // 隐藏内容遮罩层
+            $(this).css({
+                transform: "rotate(180deg)",
+                color: "white",
+                fontSize: "24px",
+                fontStyle: "normal",
+                display: "block"
+            });
+
+        }
+        return false;
+    });
+});
+}).call(this);
+
+$(document).ready(function() {
+var sidebar = $(".sidebar");
+var contentOverlay = $("#content-overlay"); // 获取内容遮罩层
+var icon = $("#justify-icon");
+// 为内容遮罩层添加点击事件
+contentOverlay.on("click", function() {
+    // 如果扩展菜单是打开状态，执行缩回菜单的操作
+    if (sidebar.hasClass("sidebar-menu-expanded")) {
+        $("nav.sidebar").removeClass("sidebar-menu-expanded").addClass("sidebar-menu-collapsed");
+        $("#overlay").css({width: "0"}); // 关闭幕布
+        $(".content-overlay").hide(); // 隐藏内容遮罩层
+        icon.css({
+            transform: "rotate(180deg)",
+            color: "white",
+            fontSize: "24px",
+            fontStyle: "normal",
+            display: "block"
+        });
+    }
+});
+})
+
+window.onload=function(){
+    $.ajax({
+        type: "POST",
+        url: "http://127.0.0.1:8111/Users/getuserticket/",
+        data: {
+        },
+        dataType: 'json',
+        contentType: "application/x-www-form-urlencoded; charset=utf-8",
+        success: function(result) {
+            ticketlist = result.utinfo;
+            $(ticketlist).each(function(i) {
+                TicketID = ticketlist[i]['TicketID'];
+
+                Offering_ID = ticketlist[i]['OfferingID'];
+                Offering_Name = ticketlist[i]['Offering_Name'];
+                Offering_Value = ticketlist[i]['Offering_Value'];
+                Offering_Status = ticketlist[i]['Offering_Status'];
+
+                ofFoundation = ticketlist[i]['ofFoundation'];
+
+                if (Offering_Status=='open'){
+                    badges = 'badge-success'
+                    badge_label = '有效'
+                }else{
+                    badges = 'badge-secondary'
+                    badge_label = '无效'
+                    }
+
+                var ticket_countID = 'ticket_count' + String(Offering_ID)
+                var offID = 'Offering_Name' + String(Offering_ID)
+
+                var existingElement = document.getElementById(offID);
+
+                if (existingElement) {
+                    // 如果存在相同的offID，更新ticket_countID的数字
+                    var ticketCountElement = document.getElementById(ticket_countID);
+                    var currentCount = parseInt(ticketCountElement.innerText);
+                    ticketCountElement.innerText = currentCount + 1;
+
+                } else {
+                    // 如果不存在，创建新的元素并添加到tickets_list
+                    var htm = '<div class="ticket-header">' + ofFoundation + '<span class="ticket_value">' + Offering_Value + '</span> </div>' +
+                        '<div class="ticket-body"><h3 id="' + offID + '">' + Offering_Name + '</h3></div>' +
+                        '<div class="ticket-dec">' +
+                        '<span class="badge ' + badges + '">' + badge_label + '</span>' +
+                        '<h3 class="ticket_count"><span>X </span> <span id="'+ ticket_countID + '">1</span> </h3> ' +
+                        '</div>';
+
+                    let divs = window.document.createElement("div");
+                    divs.classList.add("ticket-item");
+                    divs.innerHTML = htm;
+                    document.getElementById("tickets_list").appendChild(divs);
+                }
+                
+            })
+        }
+    });
+}
+function showticketlistinfo(obj){
+    $("#tickets_apply_list").empty();
+
+    $.ajax({
+        type: "POST",
+        url: "http://127.0.0.1:8111/Users/getuserticket/",
+        data: {
+        },
+        dataType: 'json',
+        contentType: "application/x-www-form-urlencoded; charset=utf-8",
+        success: function(result) {
+            ticketlist = result.utinfo;
+            $(ticketlist).each(function(i) {
+                TicketID = ticketlist[i]['TicketID'];
+                Offering_ID = ticketlist[i]['OfferingID'];
+                Offering_Name = ticketlist[i]['Offering_Name'];
+                Offering_Value = ticketlist[i]['Offering_Value'];
+                Offering_Status = ticketlist[i]['Offering_Status'];
+
+                ofFoundation = ticketlist[i]['ofFoundation'];
+
+                if (Offering_Status=='open'){
+                    badges = 'badge-success'
+                    badge_lable = '有效'
+                }else{
+                    badges = 'badge-secondary'
+                    badge_lable = '无效'
+                    }
+
+                var ticket_countID = 'ticket_apply_count' + String(Offering_ID)
+                var offID = 'Offering_apply_Name' + String(Offering_ID)
+
+                var existingElement = document.getElementById(offID);
+                if (existingElement) {
+                    // 如果存在相同的offID，更新ticket_countID的数字
+                    var ticketCountElement = document.getElementById(ticket_countID);
+                    var currentCount = parseInt(ticketCountElement.innerText);
+                    ticketCountElement.innerText = currentCount + 1;
+
+                } else {
+                    var htm = '<div class="ticket-header" >' + ofFoundation + '<span class="ticket_value">' + Offering_Value + '</span> </div>' +
+                    '<input type="radio" name="ticket" value="EDC-2"  onclick="selectTicket('+Offering_ID+')">'+    
+                    '<div class="ticket-body"><h3 id="' + offID + '">' + Offering_Name + '</h3></div>' +
+                        '<div class="ticket-apply-dec">' +
+                        '<span class="badge ' + badges + '">' + badge_label + '</span>' +
+                        '<h4 class="ticket_count"><span>X </span> <span id="'+ ticket_countID + '">1</span> </h4> ' +
+                        '</div>';
+
+                    let divs = window.document.createElement("div");
+                    divs.classList.add("ticket");
+                    divs.innerHTML = htm;
+                    document.getElementById("tickets_apply_list").appendChild(divs);
+                }
+            })
+        }
+    });
+}
+
+var ticketnum_f = 0
+function selectTicket(ticket) {
+    var Offering_ID = ticket;
+    $('#apply_ticketsID').html(Offering_ID);
+    $.ajax({
+        type: "POST",
+        url: "http://127.0.0.1:8111/Users/gtticketnuminfo/",
+        data: {
+            'Offering_ID': Offering_ID,
+        },
+        dataType: 'json',
+        contentType: "application/x-www-form-urlencoded; charset=utf-8",
+        success: function(result) {
+            ticketnum = result.ticketinfo;
+            $('#apply_number').val(ticketnum);
+            ticketnum_f = ticketnum
+        }
+    });
+    
+}
+
+function adjustQuantity(change) {
+    var quantityInput = document.querySelector('.quantity input');
+    var maxQuantity = parseInt(quantityInput.dataset.max);
+    var currentQuantity = parseInt(quantityInput.value);
+    var newQuantity = currentQuantity + change;
+    if (newQuantity >= 1 && newQuantity <= maxQuantity) {
+        quantityInput.value = newQuantity;
+    }
+}
+
+function  reduceQuantity() {
+    // var tID = $('#apply_ticketsID').html()
+    var applyNumberInput = document.getElementById('apply_number');
+    var currentValue = parseInt(applyNumberInput.value);
+    var errorMessage = document.getElementById('error_message');
+
+    if (currentValue > 1) {
+        applyNumberInput.value = currentValue - 1;
+        applyNumberInput.classList.remove('error');
+        errorMessage.textContent = '';
+    } else {
+        applyNumberInput.classList.add('error');
+        errorMessage.textContent = '输入值不能小于1';
+    }
+}
+
+function  plusQuantity() {
+    // var tID = $('#apply_ticketsID').html()
+    var applyNumberInput = document.getElementById('apply_number');
+    var currentValue = parseInt(applyNumberInput.value);
+    var errorMessage = document.getElementById('error_message');
+
+    if (currentValue < ticketnum_f) {
+        applyNumberInput.value = currentValue + 1;
+        applyNumberInput.classList.remove('error');
+        errorMessage.textContent = '';
+    } else {
+        applyNumberInput.classList.add('error');
+        errorMessage.textContent = '超过最大值';
+    }
+}
+
+
+function  apply_tickets() {
+    // 获取选中的券和id
+    var offID = $('#apply_ticketsID').html();
+    var applyNumberInput = document.getElementById('apply_number');
+    var applyNumber = parseInt(applyNumberInput.value);
+
+    $.ajax({
+        type: "POST",
+        url: "http://127.0.0.1:8111/Users/ApplyTickets/",
+        data: {
+            'Offering_ID': offID,
+            'applyNumber': applyNumber
+        },
+        dataType: 'json',
+        contentType: "application/x-www-form-urlencoded; charset=utf-8",
+        success: function(result) {
+            location.reload();
+        }
+    });
+
+}
+
+
+</script>
+</html>

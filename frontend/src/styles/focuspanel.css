@@ -1,0 +1,317 @@
+/* --- BRILLIANT CONSTELLATION PROTOCOL --- */
+/* 璀璨星辰协议：真正的星辰，闪烁着深邃的蓝光 */
+
+@keyframes starlight-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+@keyframes modal-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes panel-slide-in {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.focus-panel-backdrop {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(10, 20, 30, 0.5);
+    backdrop-filter: blur(8px);
+    z-index: 1050;
+    display: flex; justify-content: flex-end;
+    animation: modal-fade-in 0.3s ease;
+}
+
+.focus-panel {
+    width: 420px; max-width: 90vw;
+    height: calc(100% - 40px); margin: 20px;
+    border-radius: 20px;
+    display: flex; flex-direction: column;
+    animation: panel-slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+
+    /* --- 星辰玻璃 (Starlight Glass) - 黑夜模式 --- */
+    background-color: #0a0e17; /* 更深邃的星空背景 */
+    background-image:
+        radial-gradient(ellipse at 90% 10%, hsla(220, 70%, 45%, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at 10% 90%, hsla(200, 60%, 40%, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, hsla(210, 100%, 85%, 0.08) 0%, transparent 100%);
+    border: 1px solid rgba(70, 130, 200, 0.4); /* 星辰蓝边框 */
+    box-shadow:
+        0 0 80px rgba(50, 100, 180, 0.3), /* 外层星光辉晕 */
+        0 0 20px rgba(70, 130, 200, 0.2),
+        inset 0 0 15px rgba(10, 14, 23, 0.8);
+}
+
+/* 星光流动效果 */
+.focus-panel::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(110deg, transparent 40%, rgba(70, 130, 200, 0.12) 50%, transparent 60%);
+    background-size: 200% 100%;
+    animation: starlight-shimmer 12s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* --- 晴空玻璃 (Clear Sky Glass) - 白昼模式 --- */
+.light-theme .focus-panel {
+    color: #1a1a1a !important; /* 高对比度深色文字 */
+    background-color: #fdfdfd; /* 纯净白色基底 */
+    background-image:
+        radial-gradient(ellipse at 15% 15%, hsla(210, 100%, 98%, 0.9) 0%, transparent 70%),
+        radial-gradient(ellipse at 85% 85%, hsla(200, 100%, 98%, 0.9) 0%, transparent 70%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 
+        0 16px 40px rgba(0, 50, 100, 0.08), /* 轻柔的天空阴影 */
+        inset 0 1px 2px rgba(255, 255, 255, 1);
+}
+
+.light-theme .focus-panel::before {
+    background: linear-gradient(110deg, transparent 45%, rgba(255, 255, 255, 0.6) 50%, transparent 55%);
+    animation-duration: 18s; /* 更慢的光流，模拟云朵 */
+}
+
+/* --- 协调控件系统 --- */
+.panel-form, .panel-header, .panel-footer { 
+    position: relative; z-index: 2; background: transparent; 
+}
+
+/* Header 优化布局 */
+.panel-header { 
+    padding: 16px 12px 16px 28px; 
+    display: flex; align-items: center; 
+    border-bottom: 1px solid rgba(70, 130, 200, 0.2);
+}
+.light-theme .panel-header { 
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06); 
+}
+
+.panel-header h3 { 
+    flex-grow: 1; margin: 0; 
+    font-size: 1.25rem; font-weight: 600; 
+    color: var(--theme-text);
+}
+.light-theme .panel-header h3 {
+    color: #1a1a1a !important;
+}
+
+.panel-header .close-btn { 
+    flex-shrink: 0; width: 44px; height: 44px; 
+    display: grid; place-items: center; 
+    border-radius: 50%; 
+    transition: background-color 0.2s;
+    color: var(--theme-text-secondary);
+    font-size: 28px;
+    cursor: pointer;
+}
+.light-theme .panel-header .close-btn {
+    color: #5a5a5a !important;
+}
+.panel-header .close-btn:hover { 
+    background-color: rgba(70, 130, 200, 0.1); 
+    color: var(--theme-text);
+}
+.light-theme .panel-header .close-btn:hover { 
+    background-color: rgba(0, 0, 0, 0.05); 
+    color: #1a1a1a !important;
+}
+
+/* Tabs */
+.panel-tabs { 
+    display: flex; padding: 0 28px; flex-shrink: 0; 
+    border-bottom: 1px solid rgba(70, 130, 200, 0.2);
+}
+.light-theme .panel-tabs { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+
+.tab-btn { 
+    padding: 12px 16px; background: none; border: none; 
+    color: var(--theme-text-secondary); 
+    font-size: 0.9rem; font-weight: 500; 
+    cursor: pointer; position: relative; 
+    transition: color 0.2s ease; 
+}
+.light-theme .tab-btn { color: #5a5a5a !important; }
+.tab-btn:hover { color: var(--theme-text); }
+.light-theme .tab-btn:hover { color: #1a1a1a !important; }
+
+.tab-btn.active { color: #4682d0; } /* 星辰蓝 */
+.light-theme .tab-btn.active { color: #0066cc !important; } /* 晴空蓝 */
+.tab-btn.active::after { 
+    content: ''; position: absolute; bottom: -1px; left: 0; right: 0; 
+    height: 2px; background-color: #4682d0; 
+}
+.light-theme .tab-btn.active::after { background-color: #0066cc; }
+
+/* Form */
+.panel-form { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.panel-body { padding: 28px; flex-grow: 1; overflow-y: auto; }
+.form-group { margin-bottom: 24px; }
+.form-group label { 
+    display: block; margin-bottom: 12px; 
+    font-weight: 500; color: var(--theme-text-secondary); 
+    font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; 
+}
+.light-theme .form-group label { color: #5a5a5a !important; }
+
+/* Inputs & Selects */
+.form-group textarea, .form-group select { 
+    background: rgba(0,0,0,0.15); 
+    border: 1px solid rgba(70, 130, 200, 0.3); 
+    backdrop-filter: blur(3px); 
+    width: 100%; padding: 12px 16px; border-radius: 8px; 
+    font-size: 1rem; color: var(--theme-text); 
+    transition: all 0.2s ease-in-out; font-family: inherit; 
+}
+.light-theme .form-group textarea, .light-theme .form-group select { 
+    background: rgba(255,255,255,0.7); 
+    border-color: rgba(0,0,0,0.08); 
+    color: #1a1a1a !important; 
+}
+.form-group textarea { min-height: 150px; resize: vertical; }
+.form-group textarea:focus, .form-group select:focus { 
+    outline: none; 
+    background: rgba(0,0,0,0.25); 
+    border-color: rgba(70, 130, 200, 0.8); 
+    box-shadow: 0 0 15px rgba(70, 130, 200, 0.3); 
+}
+.light-theme .form-group textarea:focus, .light-theme .form-group select:focus { 
+    background: rgba(255,255,255,0.9); 
+    border-color: #0066cc; 
+    box-shadow: 0 0 15px rgba(0, 102, 204, 0.15); 
+}
+
+/* --- 重构的重要度色彩系统 --- */
+.importance-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.importance-btn { 
+    padding: 10px; 
+    border: 1px solid rgba(70, 130, 200, 0.3); 
+    background: rgba(0,0,0,0.1); 
+    color: var(--theme-text-secondary); 
+    border-radius: 6px; cursor: pointer; font-weight: 500; 
+    transition: all 0.2s ease; 
+    position: relative; z-index: 3; /* 确保按钮在流光之上 */
+}
+.light-theme .importance-btn { 
+    border-color: rgba(0,0,0,0.08); 
+    background: rgba(255,255,255,0.4); 
+    color: #4a4a4a !important; 
+}
+.importance-btn:hover { 
+    background: rgba(70, 130, 200, 0.1); 
+    border-color: rgba(70, 130, 200, 0.5); 
+    color: var(--theme-text); 
+}
+.light-theme .importance-btn:hover { 
+    background: rgba(0, 102, 204, 0.08); 
+    border-color: rgba(0, 102, 204, 0.2); 
+    color: #1a1a1a !important; 
+}
+
+/* 星辰级重要度色彩 - 黑夜模式 */
+.importance-btn.active { 
+    color: white; 
+    transform: translateY(-2px); 
+    transition: all 0.2s ease; 
+}
+.dark-theme .importance-btn.active { 
+    text-shadow: 0 0 8px currentColor; 
+}
+.dark-theme .importance-btn.level-1.active { 
+    background: #4682d0; /* 星辰蓝-平静 */
+    border-color: #4682d0; 
+    box-shadow: 0 0 15px rgba(70, 130, 200, 0.6); 
+}
+.dark-theme .importance-btn.level-2.active { 
+    background: #20b2aa; /* 星辰青-关注 */
+    border-color: #20b2aa; 
+    box-shadow: 0 0 15px rgba(32, 178, 170, 0.6); 
+}
+.dark-theme .importance-btn.level-3.active { 
+    background: #ffa500; /* 星辰橙-警戒 */
+    border-color: #ffa500; 
+    box-shadow: 0 0 15px rgba(255, 165, 0, 0.6); 
+}
+.dark-theme .importance-btn.level-4.active { 
+    background: #ff6347; /* 星辰红-危急 */
+    border-color: #ff6347; 
+    box-shadow: 0 0 15px rgba(255, 99, 71, 0.6); 
+}
+
+/* 晴空级重要度色彩 - 白昼模式 */
+.light-theme .importance-btn.active { 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12); 
+    color: white !important;
+}
+.light-theme .importance-btn.level-1.active { 
+    background: #0066cc; border-color: #0066cc; 
+}
+.light-theme .importance-btn.level-2.active { 
+    background: #17a2b8; border-color: #17a2b8; 
+}
+.light-theme .importance-btn.level-3.active { 
+    background: #fd7e14; border-color: #fd7e14; 
+}
+.light-theme .importance-btn.level-4.active { 
+    background: #dc3545; border-color: #dc3545; 
+}
+
+/* Probability Slider */
+.probability-slider { display: flex; align-items: center; gap: 16px; }
+.probability-slider input[type="range"] { 
+    -webkit-appearance: none; appearance: none; 
+    width: 100%; height: 6px; border-radius: 5px; 
+    outline: none; transition: opacity .2s; 
+    background: rgba(70, 130, 200, 0.3); 
+}
+.light-theme .probability-slider input[type="range"] { background: rgba(0,0,0,0.08); }
+.probability-slider input[type="range"]::-webkit-slider-thumb { 
+    -webkit-appearance: none; appearance: none; 
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer; 
+    background: #4682d0; border: 2px solid #0a0e17; 
+    box-shadow: 0 0 12px rgba(70, 130, 200, 0.7); 
+}
+.light-theme .probability-slider input[type="range"]::-webkit-slider-thumb { 
+    background: #0066cc; border: 3px solid #fff; 
+    box-shadow: 0 0 8px rgba(0, 102, 204, 0.4); 
+}
+.probability-value { 
+    font-weight: 600; color: var(--theme-text); 
+    font-size: 1rem; min-width: 45px; text-align: right; 
+    text-shadow: 0 0 5px rgba(70, 130, 200, 0.5); 
+}
+.light-theme .probability-value { 
+    text-shadow: none; color: #1a1a1a !important; 
+}
+
+/* Footer & Placeholder */
+.panel-footer { 
+    padding: 20px 28px; 
+    border-top: 1px solid rgba(70, 130, 200, 0.2); 
+    display: flex; justify-content: flex-end; gap: 12px; 
+    flex-shrink: 0; 
+    background: linear-gradient(rgba(10, 14, 23, 0.3), rgba(10, 14, 23, 0.6)); 
+}
+.light-theme .panel-footer { 
+    border-top: 1px solid rgba(0, 0, 0, 0.06); 
+    background: linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.6)); 
+}
+.knowledge-link-placeholder { 
+    text-align: center; padding: 40px 20px; 
+    color: var(--theme-text-secondary); 
+}
+.light-theme .knowledge-link-placeholder { color: #5a5a5a !important; }
+.knowledge-link-placeholder i { 
+    font-size: 3rem; color: #4682d0; opacity: 0.6; margin-bottom: 16px; 
+}
+.light-theme .knowledge-link-placeholder i { color: #0066cc; }
+.knowledge-link-placeholder p { 
+    font-size: 1.1rem; font-weight: 500; 
+    color: var(--theme-text); margin-bottom: 8px; 
+}
+.light-theme .knowledge-link-placeholder p { color: #1a1a1a !important; }
+.knowledge-link-placeholder span { font-size: 0.9rem; }

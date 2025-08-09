@@ -1,0 +1,530 @@
+/* ... (保留 @keyframes, .error-message 等非布局样式) ... */
+@keyframes modal-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+/* ... */
+.error-message {
+    padding: 16px;
+    color: #e57373; /* 警戒红 */
+    background-color: rgba(229, 115, 115, 0.1);
+    border: 1px solid rgba(229, 115, 115, 0.2);
+    border-radius: 8px;
+    margin: 8px;
+}
+
+
+/* --- 核心布局升级 --- */
+.knowledge-layout {
+    display: flex;
+    flex-direction: row;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* 赋予侧边栏可拖拽的能力 */
+.knowledge-sidebar {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    resize: horizontal; /* 依然保留可拖拽特性 */
+    overflow: auto;
+    flex-basis: 280px;
+    min-width: 220px;
+    max-width: 500px;
+    border-right: 1px solid var(--theme-border);
+}
+
+/* ✨ 全新的右侧主画布 ✨ */
+.knowledge-canvas {
+    flex-grow: 1; /* 占据所有剩余空间 */
+    display: flex;
+    flex-direction: column; /* 垂直排列：上方的注入引擎 + 下方的卡片容器 */
+    height: 100%;
+    overflow: hidden; /* 由内部的 card-container 自己负责滚动 */
+    background-color: var(--theme-bg-secondary);
+}
+
+/* 卡片容器现在需要自己处理滚动 */
+.card-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 24px 48px;
+    /* (移除旧的 flex 布局，因为它现在由 Masonry 控制) */
+}
+
+/* --- 以下为内部组件样式 (大部分保持不变) --- */
+
+.pane-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border-bottom: 1px solid var(--theme-border);
+    flex-shrink: 0;
+}
+/* ... (其余 .pane-header, .page-tree-*, .page-link-* 等样式保持不变) ... */
+
+
+/* 卡片容器 */
+.card-container {
+    padding: 24px;
+    overflow-y: auto;
+    /* ✨ 修正：让容器在父级中正确填满高度 ✨ */
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ... (其余所有 .knowledge-card, .add-card-btn 等卡片相关样式保持不变) ... */
+.page-tree-container {
+    padding: 8px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.page-tree-list {
+    list-style: none;
+    padding-left: 0; /* 根级列表无缩进 */
+    margin: 0;
+}
+
+.page-tree-item {
+    margin-bottom: 4px;
+}
+
+.page-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    width: 100%;
+}
+
+.page-link:hover {
+    background-color: var(--action-hover);
+}
+
+.page-link.active {
+    background-color: var(--action-primary);
+    color: var(--action-primary-text);
+    font-weight: 500;
+}
+
+.page-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 8px;
+    flex-grow: 1;
+}
+
+.page-actions {
+    display: flex;
+    align-items: center;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+    flex-shrink: 0;
+}
+
+.page-link:hover .page-actions,
+.page-link.active .page-actions {
+    visibility: visible;
+    opacity: 1;
+}
+
+.action-btn {
+    background: transparent;
+    border: none;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+}
+.page-link.active .action-btn {
+    color: var(--action-primary-text);
+}
+
+.action-btn:hover {
+    background-color: rgba(0,0,0,0.1);
+}
+
+.page-link.active .action-btn:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+.add-subpage-btn:hover {
+    color: #4CAF50; /* 绿色 */
+}
+
+.delete-page-btn:hover {
+    color: #f44336; /* 红色 */
+}
+
+
+.editor-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    color: var(--theme-text-secondary);
+    text-align: center;
+}
+
+.save-status {
+    font-size: 13px;
+    color: var(--theme-text-secondary);
+    margin-left: auto; /* 把它推到最右边 */
+    padding-right: 16px;
+}
+.add-card-btn {
+    width: 100%;
+    padding: 16px;
+    border: 2px dashed var(--theme-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.add-card-btn:hover {
+    border-color: var(--action-primary);
+    background-color: var(--action-hover);
+    color: var(--action-primary);
+}
+
+
+/* --- “创世引擎” 样式 --- */
+.add-card-hub {
+    position: relative; /* 为菜单定位提供锚点 */
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.add-card-toggle-btn {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-border);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-card-toggle-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    color: var(--action-primary);
+}
+
+.add-card-menu {
+    position: absolute;
+    /* ✨ 核心修正：从上方弹出改为下方弹出 ✨ */
+    top: 100%; 
+    margin-top: 12px;
+    /* bottom: 100%; (移除) */
+    /* margin-bottom: 12px; (移除) */
+    display: flex;
+    gap: 12px;
+    background: var(--theme-surface);
+    padding: 8px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    border: 1px solid var(--theme-border);
+    z-index: 10; /* 确保菜单在最上层 */
+}
+
+.add-card-menu button {
+    background: transparent;
+    border: none;
+    color: var(--theme-text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+.add-card-menu button:hover {
+    background: var(--action-hover);
+}
+.add-card-menu button:disabled {
+    color: var(--theme-text-secondary);
+    cursor: not-allowed;
+}
+.add-card-menu button span {
+    font-size: 1.2rem;
+}
+
+/* --- 占位符卡片样式 --- */
+.placeholder-card {
+    background-color: var(--theme-bg-secondary);
+}
+
+.placeholder-content {
+    padding: 40px;
+    text-align: center;
+    color: var(--theme-text-secondary);
+}
+
+.placeholder-content span {
+    font-size: 2rem;
+}
+.placeholder-content p {
+    margin: 8px 0 4px;
+    font-weight: 500;
+}
+
+.knowledge-card {
+    position: relative;
+    background-color: var(--theme-surface);
+    /* ✨ 核心：用渐变和内阴影模拟金属/玻璃质感 ✨ */
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.1) 100%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), /* 顶部高光 */
+                0 1px 2px rgba(0,0,0,0.3), 
+                0 4px 8px rgba(0,0,0,0.3), 
+                0 8px 16px rgba(0,0,0,0.3);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1); /* 模拟高光边缘 */
+    transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+    overflow: hidden;
+}
+
+/* 2. 可交互性：悬浮时的辉光 */
+.knowledge-card:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1),
+                0 4px 8px rgba(88, 101, 242, 0.2), 
+                0 8px 16px rgba(88, 101, 242, 0.2), 
+                0 12px 24px rgba(88, 101, 242, 0.2);
+    border-color: rgba(88, 101, 242, 0.5);
+}
+
+/* 3. 可交互性：全新的交互按钮层 */
+.card-actions-overlay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.2s ease;
+    z-index: 5;
+}
+.knowledge-card:hover .card-actions-overlay {
+    opacity: 1;
+    transform: scale(1);
+}
+.card-action-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+}
+.card-action-btn:hover {
+    background-color: var(--action-primary);
+    transform: scale(1.1);
+}
+.card-action-btn.danger:hover {
+    background-color: #e57373;
+}
+
+/* 6. 查看模式的样式 */
+.card-view-content {
+    padding: 12px 24px;
+    min-height: 50px;
+}
+.card-view-content .placeholder-text {
+    color: var(--theme-text-secondary);
+    opacity: 0.6;
+    font-style: italic;
+}
+
+/* 定义标题的层级 */
+.card-view-content h1,
+.card-view-content h2,
+.card-view-content h3 {
+    font-weight: 600;
+    line-height: 1.3;
+}
+.card-view-content h1 { font-size: 1.8em; }
+.card-view-content h2 { font-size: 1.5em; }
+.card-view-content h3 { font-size: 1.25em; }
+/* 定义引用块的样式 */
+.card-view-content blockquote {
+    margin-left: 0;
+    padding-left: 1em;
+    border-left: 3px solid var(--action-primary);
+    color: var(--theme-text-secondary);
+}
+/* 定义列表的呼吸感 */
+.card-view-content ul,
+.card-view-content ol {
+    padding-left: 1.5em;
+}
+/* 定义代码块的样式 */
+.card-view-content pre {
+    background-color: var(--theme-bg-secondary);
+    border-radius: 6px;
+    padding: 1em;
+    overflow-x: auto;
+    font-family: var(--font-family-mono);
+}
+/* “空空如也”占位符的样式 */
+.card-view-content .placeholder-text {
+    color: var(--theme-text-secondary);
+    opacity: 0.6;
+    font-style: italic;
+}
+
+
+/* --- “知识注入引擎”样式 --- */
+.injection-engine-container {
+    flex-shrink: 0; /* 防止被压缩 */
+    display: flex;
+    gap: 24px;
+    padding: 24px 48px;
+    border-bottom: 1px solid var(--theme-border);
+}
+.injection-panel {
+    border: 1px solid var(--theme-border);
+    border-radius: 12px;
+    background: var(--theme-surface);
+    transition: all 0.2s ease-in-out;
+}
+.injection-panel.text-input-panel {
+    flex-grow: 1;
+}
+.injection-panel.text-input-panel textarea {
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    background: transparent;
+    border: none;
+    resize: none;
+    color: var(--theme-text);
+    font-size: 1rem;
+}
+.injection-panel.text-input-panel textarea:focus {
+    outline: none;
+}
+.injection-panel.file-input-panel,
+.injection-panel.link-input-panel {
+    flex-basis: 250px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+}
+.injection-panel.file-input-panel:hover,
+.injection-panel.link-input-panel:hover {
+    border-color: var(--action-primary);
+    box-shadow: 0 4px 12px rgba(88, 101, 242, 0.1);
+}
+.panel-icon i {
+    font-size: 2rem;
+    color: var(--theme-text-secondary);
+}
+.panel-title {
+    font-weight: 600;
+    color: var(--theme-text);
+}
+.panel-subtitle {
+    font-size: 0.8rem;
+    color: var(--theme-text-secondary);
+}
+
+
+/* --- “欢迎花园”样式 --- */
+.welcome-garden-container {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px;
+}
+.garden-title {
+    font-size: 2.5rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+.garden-subtitle {
+    font-size: 1.1rem;
+    color: var(--theme-text-secondary);
+    max-width: 500px;
+    margin-bottom: 48px;
+}
+.garden-steps {
+    display: flex;
+    gap: 32px;
+}
+.step-card {
+    background: var(--theme-surface);
+    border-radius: 12px;
+    padding: 24px;
+    width: 220px;
+    border: 1px solid var(--theme-border);
+}
+.step-icon {
+    font-size: 2rem;
+    margin-bottom: 16px;
+    color: var(--action-primary);
+}
+.step-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.step-description {
+    font-size: 0.9rem;
+    color: var(--theme-text-secondary);
+}
+
+.my-masonry-grid {
+display: -webkit-box; /* 老版本 Safari */
+display: -ms-flexbox; /* IE 10 */
+display: flex;
+margin-left: -24px; /* 负 margin 来抵消列的 padding */
+width: auto;
+}
+
+.my-masonry-grid_column {
+padding-left: 24px; /* 列之间的间距 */
+background-clip: padding-box;
+}
+
+/* 砌体布局中的卡片样式 */
+.my-masonry-grid_column > .knowledge-card {
+margin-bottom: 24px; /* 卡片之间的垂直间距 */
+}

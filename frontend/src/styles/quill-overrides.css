@@ -1,0 +1,138 @@
+/* --- “驱魔协议”：Quill 全局唯一法典 --- */
+/* 这是关于 Quill 样式的唯一的、最终的、最高权限的法律 */
+
+/* === 1. 自定义工具栏 (修复“黑色字体”) === */
+.custom-quill-toolbar {
+    flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center;
+    gap: 4px; padding: 8px 12px;
+    background: var(--theme-bg-secondary);
+    border-bottom: 1px solid var(--theme-border);
+}
+.custom-quill-toolbar .ql-formats {
+    display: flex; gap: 2px; margin-right: 12px;
+}
+.custom-quill-toolbar button,
+.custom-quill-toolbar .ql-header {
+    background: transparent; border: none; border-radius: 4px;
+    cursor: pointer; transition: all 0.2s ease;
+    color: var(--theme-text-secondary); /* 设定基础颜色 */
+}
+.custom-quill-toolbar button {
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+}
+/* ✨ 强制所有图标继承按钮的颜色 */
+.custom-quill-toolbar i {
+    font-size: 16px;
+    color: inherit !important;
+}
+.custom-quill-toolbar button:hover,
+.custom-quill-toolbar .ql-header:hover {
+    background-color: var(--action-hover);
+    color: var(--theme-text);
+}
+.custom-quill-toolbar button.ql-active {
+    background-color: var(--action-primary);
+    color: var(--action-primary-text, #fff);
+}
+.custom-quill-toolbar .ql-header {
+    width: auto; padding: 4px 8px; font-size: 14px;
+}
+
+/* === 2. 编辑器核心区 (修复“文本区域”) === */
+/* 核心容器 */
+.ql-container {
+    font-size: 16px;
+    border: none !important; /* 确保无边框 */
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative; /* 为 ::before 伪元素定位 */
+}
+/* 可编辑区域 */
+.ql-editor {
+    flex-grow: 1;
+    padding: 16px 24px;
+    overflow-y: auto;
+    color: var(--theme-text);
+    line-height: 1.6;
+}
+/* 占位符 */
+.ql-editor.ql-blank::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    left: 24px;
+    top: 16px;
+    color: var(--theme-text-secondary);
+    font-style: normal;
+    opacity: 0.6;
+    pointer-events: none; /* 确保不影响点击 */
+}
+
+
+/* === 3. 链接工具提示框 (修复“保存移除区域”) === */
+.ql-tooltip {
+    background-color: var(--theme-surface);
+    border: 1px solid var(--theme-border);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    border-radius: 8px;
+    color: var(--theme-text);
+    padding: 10px 15px;
+    white-space: nowrap;
+}
+.ql-tooltip input[type="text"] {
+    background-color: var(--input-bg);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
+    border-radius: 4px;
+    padding: 6px 10px;
+    width: 250px;
+    margin-right: 10px;
+}
+.ql-tooltip a.ql-action,
+.ql-tooltip a.ql-remove {
+    display: inline-block; padding: 6px 12px;
+    border-radius: 4px; text-decoration: none;
+    font-weight: 500; transition: background-color 0.2s;
+}
+.ql-tooltip a.ql-action {
+    background-color: var(--action-primary);
+    color: var(--action-primary-text, #fff);
+}
+.ql-tooltip a.ql-remove {
+    background-color: var(--btn-secondary-bg);
+    color: var(--btn-secondary-text, #fff);
+    margin-left: 8px;
+}
+.ql-tooltip a.ql-action::after { content: '保存'; }
+.ql-tooltip a.ql-remove::before { content: '移除'; }
+.ql-tooltip.ql-editing .ql-preview { display: none; }
+.ql-clipboard {
+    left: -100000px;
+    height: 1px;
+    overflow-y: hidden;
+    position: absolute;
+    top: 50%;
+    pointer-events: none; /* 确保它不响应任何交互 */
+}
+
+/* === 5. 自定义滚动条美学 === */
+/* 适用于所有 Quill 编辑区的滚动条 */
+.ql-editor::-webkit-scrollbar {
+    width: 8px;
+}
+
+.ql-editor::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ql-editor::-webkit-scrollbar-thumb {
+    background-color: rgba(128, 128, 128, 0.4);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.ql-editor::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(128, 128, 128, 0.6);
+}

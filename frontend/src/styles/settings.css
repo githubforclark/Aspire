@@ -1,0 +1,301 @@
+@keyframes settings-modal-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes settings-modal-slide-down {
+    from {
+        transform: translateY(-20px) scale(0.98);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* 专属的、不会冲突的顶层容器 */
+.settings-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(18, 18, 18, 0.4);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: settings-modal-fade-in 0.3s ease-out;
+}
+
+/* 专属的、不会冲突的模态框内容区 */
+.settings-modal-content {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 800px;
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--modal-border-color, rgba(255, 255, 255, 0.1));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: settings-modal-slide-down 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.settings-modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--theme-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.settings-modal-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.settings-modal-close-btn {
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 1.75rem;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.settings-modal-close-btn:hover {
+    background: var(--action-hover);
+    color: var(--theme-text);
+}
+
+.settings-modal-body {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+/* --- 以下为设置中心的内部专用样式，无需修改 --- */
+.settings-nav {
+    width: 200px;
+    padding: 16px;
+    border-right: 1px solid var(--theme-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.settings-nav a {
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.settings-nav a:hover {
+    background-color: var(--action-hover);
+}
+
+.settings-nav a.active {
+    background-color: var(--action-primary);
+    color: var(--action-primary-text);
+}
+
+.settings-content {
+    flex-grow: 1;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--theme-border);
+}
+.setting-item:first-child {
+    padding-top: 0;
+}
+.setting-item:last-child {
+    border-bottom: none;
+}
+
+.setting-item-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.setting-item-content > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.setting-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+.setting-item-title {
+    font-weight: 600;
+    color: var(--theme-text);
+}
+
+.setting-item-subtitle {
+    font-size: 14px;
+    color: var(--theme-text-secondary);
+}
+
+.setting-button {
+    background-color: var(--theme-surface);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.setting-button:hover {
+    border-color: var(--theme-text);
+    background-color: var(--action-hover);
+}
+
+.setting-button.danger {
+    color: #fff;
+    background-color: #d9534f;
+    border-color: #d43f3a;
+}
+.setting-button.danger:hover {
+    background-color: #c9302c;
+    border-color: #ac2925;
+}
+
+
+/* ✨ 新增上传区域样式 ✨ */
+.dropzone {
+    border: 2px dashed var(--theme-border);
+    border-radius: 8px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.dropzone.active,
+.dropzone:hover {
+    border-color: var(--action-primary);
+    background-color: rgba(138, 180, 248, 0.1);
+}
+
+.file-preview-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 16px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+
+/* ✨ 新增和优化的上传样式 ✨ */
+.dropzone small {
+    color: var(--theme-text-secondary);
+    margin-top: 8px;
+    display: inline-block;
+}
+
+.file-preview-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 16px;
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid var(--theme-border);
+    border-radius: 8px;
+}
+
+.file-preview-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--theme-border);
+    font-size: 14px;
+}
+.file-preview-item:last-child {
+    border-bottom: none;
+}
+
+.file-preview-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 16px;
+}
+
+.file-remove-btn {
+    background: none;
+    border: none;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 0 4px;
+}
+.file-remove-btn:hover {
+    color: #e57373; /* 警戒红 */
+}
+
+
+/* ✨ 新增文件阅览室样式 ✨ */
+.file-viewer-body {
+    padding: 24px;
+    flex-grow: 1;
+    overflow: auto;
+    background-color: var(--theme-bg);
+}
+
+.file-content-pre {
+    white-space: pre-wrap; /* 允许自动换行 */
+    word-wrap: break-word;
+    font-family: var(--font-family-sans);
+    font-size: 14px;
+    color: var(--theme-text);
+}
+
+/* Excel 预览样式 */
+.dataframe-container {
+    overflow-x: auto;
+}
+.dataframe {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.dataframe th, .dataframe td {
+    border: 1px solid var(--theme-border);
+    padding: 8px;
+    text-align: left;
+}
+.dataframe th {
+    background-color: var(--theme-surface);
+    font-weight: 600;
+}

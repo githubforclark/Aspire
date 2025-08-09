@@ -1,0 +1,2539 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/bootstrap-table/1.20.2/bootstrap-table.css">
+<!-- Latest compiled and minified CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/css/bootstrap-select.min.css">
+<!-- 富文本 -->
+<link rel="stylesheet" href="{% static 'css/editor.css' %}">
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'css/strategy-center.css' %}">
+<!-- 在 head 中添加依赖，注意顺序 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<!-- 使用 highlight.js 的 GitHub 主题 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.8.0/build/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+
+
+
+
+<style>
+body {
+    background-color: #F0F4F7; 
+    color: #7A839E;
+    height: 100%;
+    overflow-y: auto;
+    position: relative;
+}
+
+.profile {
+    position: fixed;
+    top: 20px;
+    right: 100px;
+    display: flex;
+    align-items: center;
+    z-index: 1; /* 确保置于页面顶层 */
+}
+
+.content-layout {
+    display: flex;
+    height: 100vh;
+}
+
+/* 侧边栏 */
+.pages-sidebar {
+    width: 260px;
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 搜索框 */
+.sidebar-search {
+    padding: 12px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.pages-header {
+    padding: 12px;
+    /* border-bottom: 1px solid #e0e0e0; */
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #F0F4F7;
+    border-radius: 4px;
+}
+
+.search-box input {
+    border: none;
+    background: none;
+    width: 100%;
+    font-size: 14px;
+}
+
+/* 页面列表 */
+.pages-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+/* 页面标题 */
+.page-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pages-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* 页面项 */
+.page-item-wrapper {
+    margin: 2px 0;
+}
+
+.page-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 8px;
+    margin: 1px 0;
+    border-radius: 3px;
+    cursor: pointer;
+    color: rgb(55, 53, 47);
+    min-height: 27px;
+    font-size: 14px;
+    transition: background-color 20ms ease-in 0s;
+}
+
+.page-item:hover {
+    background-color: rgba(55, 53, 47, 0.08);
+}
+
+.page-item-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.page-item-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-item-content i {
+    font-size: 16px;
+    color: rgba(55, 53, 47, 0.8);
+}
+
+/* 页面操作按钮 */
+.page-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 120ms ease-in 0s;
+}
+
+.page-item:hover .page-actions {
+    opacity: 1;
+}
+
+.page-action-btn {
+    padding: 2px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: none;
+    color: rgba(55, 53, 47, 0.5);
+    cursor: pointer;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.page-action-btn:hover {
+    background-color: rgba(55, 53, 47, 0.08);
+    color: rgb(55, 53, 47);
+}
+
+.page-action-btn.delete:hover {
+    color: rgb(235, 87, 87);
+    background-color: rgba(235, 87, 87, 0.1);
+}
+
+/* 折叠按钮 */
+.page-toggle {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(55, 53, 47, 0.5);
+}
+
+.page-toggle i {
+    font-size: 12px;
+    transition: transform 200ms ease-out;
+}
+
+.page-toggle.collapsed i {
+    transform: rotate(-90deg);
+}
+
+.page-toggle:hover {
+    background-color: rgba(55, 53, 47, 0.08);
+    border-radius: 3px;
+}
+
+/* 子页面区域 */
+.page-children {
+    margin-left: 24px;
+    border-left: 1px solid rgba(55, 53, 47, 0.1);
+    padding-left: 10px;
+}
+
+/* 添加页面按钮 */
+.add-page-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border: none;
+    background: transparent;
+    color: rgba(55, 53, 47, 0.7);
+    cursor: pointer;
+    width: 100%;
+    border-radius: 3px;
+    font-size: 14px;
+    transition: background-color 20ms ease-in 0s;
+}
+
+.add-page-btn:hover {
+    background-color: rgba(55, 53, 47, 0.08);
+}
+
+.add-page-btn i {
+    font-size: 16px;
+}
+
+/* 编辑器区域 */
+.editor-main {
+    flex: 1;
+    height: 100vh;
+    overflow-y: auto;
+    background: #F0F4F7;
+}
+
+.editor-section {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #F0F4F7;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* 标题区域样式 */
+.document-title {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0; /* 防止标题区域被压缩 */
+}
+
+/* 元信息显示 */
+.document-meta {
+    font-size: 12px;
+    color: rgba(55, 53, 47, 0.5);
+    margin-top: 8px;
+}
+
+.document-title input {
+    width: 100%;
+    font-size: 32px;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: rgb(55, 53, 47);
+    padding: 0;
+    margin: 0;
+    outline: none;
+}
+
+
+/* EasyMDE 编辑器样式调整 */
+.EasyMDEContainer {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.CodeMirror {
+    height: 100% !important;
+    overflow: hidden !important;    
+    background: #F0F4F7 !important;
+}
+
+.CodeMirror-scroll {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    margin-bottom: 0 !important;
+    /* margin-right: 0 !important; */
+    padding-bottom: 0 !important;
+}
+
+/* 分屏模式样式优化 */
+.EasyMDEContainer .CodeMirror-sided {
+    flex: 0 0 50%; /* 分屏时各占 50% */
+}
+
+.EasyMDEContainer .editor-preview-side {
+    /* overflow-y: auto; */
+    overflow-x: hidden;
+    padding: 20px;
+}
+
+.CodeMirror-sizer {
+    padding: 20px !important;
+    margin-left: 0 !important;
+}
+
+.editor-content {
+    flex: 1;
+    min-height: 0; /* 重要：允许容器在 flex 布局中正确缩放 */
+}
+
+/* 工具栏样式优化 */
+.editor-toolbar {
+    border: none;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 8px 16px;
+    background: #F0F4F7;
+}
+
+/* 预览区域样式 */
+.editor-preview-side {
+    background: #fff;
+    padding: 20px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* 编辑器 */
+#pageContent {
+    display: none; /* EasyMDE 会创建自己的编辑器界面 */
+}
+
+.editor-preview-side h1 { font-size: 2em; margin: 0.67em 0; font-weight: bold; }
+.editor-preview-side h2 { font-size: 1.5em; margin: 0.75em 0; font-weight: bold; }
+.editor-preview-side h3 { font-size: 1.17em; margin: 0.83em 0; font-weight: bold; }
+.editor-preview-side h4 { font-size: 1em; margin: 1.12em 0; font-weight: bold; }
+.editor-preview-side h5 { font-size: 0.83em; margin: 1.5em 0; font-weight: bold; }
+.editor-preview-side h6 { font-size: 0.75em; margin: 1.67em 0; font-weight: bold; }
+
+.editor-preview-side p { margin: 1em 0; }
+.editor-preview-side blockquote {
+    margin: 1em 0;
+    padding-left: 1em;
+    border-left: 4px solid #ddd;
+    color: #666;
+}
+
+.editor-preview-side pre {
+    background: #f6f8fa;
+    border-radius: 6px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.editor-preview-side code {
+    background: #f6f8fa;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: monospace;
+}
+
+.editor-preview-side ul,
+.editor-preview-side ol {
+    margin: 1em 0;
+    padding-left: 2em;
+}
+
+.editor-preview-side img {
+    max-width: 100%;
+    height: auto;
+}
+
+.editor-preview-side a {
+    color: #0366d6;
+    text-decoration: none;
+}
+
+.editor-preview-side a:hover {
+    text-decoration: underline;
+}
+/* 内联代码样式 */
+.editor-preview-side :not(pre) > code {
+    background: rgba(175, 184, 193, 0.2);
+    padding: 0.2em 0.4em;
+    border-radius: 6px;
+    font-size: 85%;
+}
+
+.editor-content:empty::before {
+    content: attr(data-placeholder);
+    color: rgba(55, 53, 47, 0.3);
+}
+
+/* 编辑区域的焦点状态 */
+.editor-content:focus {
+    outline: none;
+}
+
+/* 编辑区域的选择状态 */
+.editor-content::selection {
+    background-color: rgba(35, 131, 226, 0.28);
+}
+
+/* 去除默认的可编辑区域外观 */
+[contenteditable=true]:empty:not(:focus):before {
+    content: attr(data-placeholder);
+    color: rgba(55, 53, 47, 0.3);
+    pointer-events: none;
+}
+
+
+/* 滚动条样式 */
+.editor-main::-webkit-scrollbar {
+    width: 8px;
+}
+
+.editor-main::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.editor-main::-webkit-scrollbar-thumb {
+    background-color: rgba(55, 53, 47, 0.2);
+    border-radius: 4px;
+}
+
+.editor-main::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(55, 53, 47, 0.3);
+}
+
+
+/* 保存状态提示 */
+.save-status {
+    margin-left: 8px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.save-status.show {
+    opacity: 1;
+}
+
+/* 右侧工具栏 */
+.editor-toolbar-aichat {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+}
+
+.toolbar-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    background: #fff;
+    color: rgb(55, 53, 47);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(55, 53, 47, 0.1);
+    transition: all 0.2s;
+}
+
+.toolbar-btn:hover {
+    background: #f5f5f5;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(55, 53, 47, 0.15);
+}
+
+/* AI 对话侧边栏 */
+.ai-chat-sidebar {
+    position: fixed;
+    right: -400px;
+    top: 0;
+    height: 100%;
+    width: 400px; /* 初始宽度 */
+    min-width: 300px; /* 最小宽度 */
+    max-width: 800px; /* 最大宽度 */
+    background: white;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+}   
+
+.ai-chat-sidebar.open {
+    right: 0;
+}
+/* 缩放 */
+.resize-handle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background-color: #e0e0e0;
+    cursor: col-resize;
+    transition: background-color 0.2s;
+}
+
+.resize-handle:hover,
+.resize-handle.active {
+    background-color: #2196F3;
+}
+
+/* 确保其他元素不会干扰拖拽 */
+.chat-header,
+.chat-messages,
+.ai-chat-footer {
+    pointer-events: none;
+}
+
+.chat-header *,
+.chat-messages *,
+.ai-chat-footer * {
+    pointer-events: auto;
+}
+
+
+.chat-header {
+    padding: 16px;
+    border-bottom: 1px solid rgba(55, 53, 47, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: rgb(55, 53, 47);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: rgba(55, 53, 47, 0.6);
+    padding: 4px;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.chat-message {
+    max-width: 80%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.chat-message.user {
+    align-self: flex-end;
+    background: #007AFF;
+    color: #fff;
+}
+
+.chat-message.ai {
+    align-self: flex-start;
+    background: #f5f5f5;
+    color: rgb(55, 53, 47);
+}
+
+.chat-input {
+    padding: 16px;
+    border-top: 1px solid rgba(55, 53, 47, 0.1);
+    display: flex;
+    gap: 8px;
+}
+
+.chat-input textarea {
+    flex: 1;
+    border: 1px solid rgba(55, 53, 47, 0.1);
+    border-radius: 8px;
+    padding: 8px;
+    resize: none;
+    height: 40px;
+    font-size: 14px;
+}
+
+.send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: none;
+    background: #007AFF;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.send-btn:hover {
+    background: #0056b3;
+}
+
+.chat-header {
+    padding: 16px;
+    border-bottom: 1px solid rgba(55, 53, 47, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 聊天输入区域 */
+.ai-chat-footer {
+    position: relative;
+    background: transparent;
+    padding: 16px;
+    border-top: 1px solid rgba(55, 53, 47, 0.1);
+}
+
+.ai-input-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    border: 1px solid rgba(229, 231, 235, 0.5);
+    padding: 0.75rem 1rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.ai-input-container:focus-within {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(80, 109, 132, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.ai-chat-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 0.5rem;
+    line-height: 1.5;
+    font-size: 0.95rem;
+    max-height: 150px;
+    overflow-y: auto;
+    background: transparent;
+    color: #334155;
+}
+
+.ai-chat-input::placeholder {
+    color: #94a3b8;
+}
+
+.ai-submit-btn {
+    background: transparent;
+    color: #506D84;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+.ai-submit-btn:hover {
+    color: #3c5a6f;
+    background: rgba(80, 109, 132, 0.1);
+}
+
+.ai-submit-btn i {
+    font-size: 1.1rem;
+}
+
+/* 消息样式 */
+.chat-message {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.chat-message.user {
+    align-self: flex-end;
+    background: #506D84;
+    color: white;
+}
+
+.chat-message.ai {
+    align-self: flex-start;
+    background: #f1f5f9;
+    color: #334155;
+}
+
+/* 移除原有的打字动画相关样式 */
+.typing-indicator,
+.typing-animation {
+    display: none;
+}
+
+/* AI 消息的打字机效果样式 */
+.chat-message.ai {
+    align-self: flex-start;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 12px;
+    padding: 12px 16px;
+    max-width: 80%;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+}
+
+/* 光标效果 */
+.chat-message.ai.typing::after {
+    content: '|';
+    animation: cursor 1s infinite;
+    margin-left: 2px;
+}
+
+@keyframes cursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+@keyframes typing {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+
+/* LLM 思考过程的样式 */
+.think-block {
+    background-color: #f5f5f5;
+    border-left: 4px solid #ddd;
+    margin: 10px 0;
+    padding: 10px 15px;
+    color: #666;
+    font-size: 0.95em;
+    line-height: 1.4;
+}
+
+/* 正式回答的样式 */
+.answer-block {
+    background-color: #fff;
+    padding: 10px 15px;
+    color: #333;
+    line-height: 1.5;
+}
+/* 添加状态指示器样式 */
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.status-text {
+    margin-right: 8px;
+}
+/* 认知进度指示器样式 */
+.cognitive-progress {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .layer-indicator {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9em;
+        color: #666;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+        height: 24px;
+    }
+
+    .layer-indicator.visible {
+        opacity: 1;
+    }
+
+    .layer-status {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 8px;
+    }
+
+    .layer-pending {
+        border: 2px solid #ddd;
+        display: none;
+    }
+
+    .processing-indicator {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #3498db;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: none;
+    }
+
+    .layer-complete {
+        background-color: #2ecc71;
+        color: white;
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        display: none;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .layer-text {
+        flex-grow: 1;
+    }
+
+</style>
+</head>
+
+<body>
+    <div class="wrapper d-flex align-items-stretch">
+        <!-- <div class="profile">
+            <img src="{% static 'img/E.jpg' %}" alt="User Avatar">
+            <div class="profile-dropdown">
+                <a href="#">消息</a>
+                <a href="{% url 'Users:personcenter' %}">个人中心</a>
+            </div>
+        </div> -->
+        <nav class='sidebar sidebar-menu-collapsed'>
+            <a href='#' id='justify-icon'>
+                <span class='glyphicon glyphicon-align-justify'></span><i class="bi bi-list"></i>
+            </a>
+            <ul>
+                <li><a class="sidebar-func-li" href="{% url 'Aspire:Parliament' %}">Alfred</a></li>
+                <hr>
+                <li><a class="sidebar-func-li" href="{% url 'Aspire:Parliament' %}">Parliament</a></li>
+            </ul>
+
+            <a href='#' id='logout-icon' title='Logout'>
+                <span class='glyphicon glyphicon-off'></span>
+            </a>
+        </nav>
+
+        <div id="overlay">
+            <div>
+                <h1><strong>LONGLADDER<br>MODEL Essence</strong></h1>
+                <hr class="secmenu_hr">
+            </div>
+            <div class="row">
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:blue"></span><a class="sidelist" href="{% url 'Aspire:Parliament' %}">PowerMarket</a>
+                </div>
+                
+                <div class="col-6 sideline"></div>
+
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:green"></span><a class="sidelist" href="{% url 'Aspire:Parliament' %}">PowerMatrix</a>
+                </div>
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:red"></span><a class="sidelist" href="{% url 'Aspire:Parliament' %}">Panlong</a>
+                </div>
+                <div class="col-6 sideline">
+                    <span class="status-point" style=" background-color:rgb(95, 95, 95)"></span><a class="sidelist" href="{% url 'Aspire:Parliament' %}">FStrategy</a>
+                </div>
+                <div class="col-6 sideline"></div>
+                <div class="col-6 sideline">
+                    <a class="sidelist" href="{% url 'Aspire:Parliament' %}">TEST</a>
+                </div>
+
+            </div>
+        </div>
+        <div class="content-overlay" id="content-overlay"></div>
+        <!-- 决策中心列表 -->
+        <nav id="sidebar-strategy">
+            <div class="p-4">
+                <h3>Strategy</h3>
+                <h3>Center</h3>
+
+                <div style="margin-top: 30px;"></div>
+                <details class="rc_constitution_sidebar_section" open>
+                    <summary class="rc_constitution_sidebar_summary">
+                        <i class="bi bi-chevron-right rc_constitution_sidebar_icon"></i>
+                        <span class="h4">决策中心</span>
+                    </summary>
+                    <ul class="list-unstyled components mb-5" id="strategy_center_list">
+                        <li><a href="http://127.0.0.1:8111/Aspire/SimulationView/">Simulation</a><hr></li>
+                        <li><a href="http://127.0.0.1:8111/Aspire/RealTimeView/">RealTime Info</a><hr></li>
+                        <li class="rc_strategy_page_active"><a href="http://127.0.0.1:8111/Aspire/KnowLedgeView/">KnowLedge Ware</a><hr></li>
+                    </ul>
+                </details>
+
+                <details class="rc_constitution_sidebar_section" open>
+                    <summary class="rc_constitution_sidebar_summary">
+                        <i class="bi bi-chevron-right rc_constitution_sidebar_icon"></i>
+                        <span class="h4">策略集</span>
+                    </summary>
+                    <ul class="list-unstyled components mb-5" id="strategy_set_list"></ul>
+                    <button class="rc_constitution_sidebar_inner_btn" data-bs-toggle="modal" data-bs-target="#NewStrategy">
+                        <i class="bi bi-plus-lg rc_constitution_sidebar_inner_icon"></i>
+                        <span>添加策略</span>
+                    </button>
+                </details>
+            </div>
+        </nav>
+
+        <div class="modal fade" id="NewStrategy" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title" id="topicModalLabel">
+                            <i class="bi bi-plus-circle-dotted me-2"></i>
+                            创建策略
+                        </h5>
+                        <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body px-4 py-4">
+                        <form id="topicForm">
+                            <div class="form-floating mb-4">
+                                <label for="topicTitle">策略名称</label>
+                                <input type="text" class="form-control custom-input" id="str_name" required>
+                            </div>
+                            <div class="form-floating">
+                                <label for="topicDescription">策略场景提示</label>
+                                <textarea class="form-control custom-textarea" id="str_case_tips" style="height: auto; min-height: 100px; "></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer border-0 px-4 pb-4">
+                        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+                            <i class="bi bi-x me-1"></i>取消
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="CreateStrategy()">
+                            <i class="bi bi-check2 me-1"></i>保存策略
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Content  -->
+        <div id="content" class="p-4 p-md-5 pt-5">
+            <!-- 面包屑导航 -->
+            <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'Aspire:Parliament' %}">Parliament</a></li>
+                    <li class="breadcrumb-item" aria-current="page">StrategyCenter</li>
+                    <li class="breadcrumb-item active" aria-current="page">KnowLedge Ware</li>
+                </ol>
+            </nav>
+            <div id="consID" hidden>{{ strData.cons_id }}</div>
+            <!-- 内容区布局 -->
+            <div class="content-layout">
+                <!-- 左侧侧边栏 -->
+                <div class="pages-sidebar">
+                    <!-- 搜索框 -->
+                    <div class="sidebar-search">
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input type="text" placeholder="搜索页面">
+                        </div>
+                    </div>
+
+                    <!-- 添加页面按钮 -->
+                    <div class="pages-header">
+                        <button class="add-page-btn" data-parent-id="0">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>添加页面</span>
+                        </button>
+                    </div>
+                    
+                    <!-- 页面列表 -->
+                    <div class="pages-list" id="pagesList">
+                        <div class="pages-tree" id="pagesTree">
+                            <!-- 页面树将通过JS动态渲染 -->
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- 主编辑区域 -->
+                <div class="editor-main">
+                    <div class="editor-section">
+                        <div class="document-title">
+                            <input type="text" id="pageTitle" placeholder="无标题" />
+                            <div class="document-meta">
+                                最后更新于 <span id="lastModified"></span>
+                                <span id="saveStatus" class="save-status"></span>
+                            </div>
+                        </div>
+                        
+                        <textarea id="pageContent"></textarea>
+                    </div>
+                    
+                    <!-- 右侧工具栏 -->
+                    <div class="editor-toolbar-aichat">
+                        <button class="toolbar-btn" id="toggleAIChat" title="AI 助手">
+                            <i class="bi bi-robot"></i>
+                        </button>
+                    </div>
+                
+                    <!-- AI 对话侧边栏 -->
+                    <div class="ai-chat-sidebar" id="aiChatSidebar">
+                        <!-- 添加拖拽分界线 -->
+                        <div class="resize-handle" id="sidebarResize"></div>
+                        
+                        <div class="chat-header">
+                            <h3>AI 助手</h3>
+                            <button class="close-btn" id="closeAIChat">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        <div class="chat-messages" id="chatMessages"></div>
+                        <div class="ai-chat-footer">
+                            <div class="ai-input-container">
+                                <textarea 
+                                    id="chatInput" 
+                                    class="ai-chat-input" 
+                                    placeholder="输入消息..." 
+                                    rows="1"></textarea>
+                                <button class="ai-submit-btn" id="sendMessage">
+                                    <i class="bi bi-send"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+<script src="{% static 'js/jquery.js' %}"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/bootstrap.js' %}"></script>
+<script src="{% static 'js/bootstrap-table.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/js/bootstrap-select.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/js/i18n/defaults-zh_CN.min.js"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>
+
+<!-- 连线 -->
+<script src="https://cdn.jsdelivr.net/npm/leader-line/leader-line.min.js"></script>
+
+<!-- TipTap 编辑组件 -->
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.8.0/build/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+
+
+</body>
+<script type="text/javascript">
+
+$(document).on("show.bs.modal", ".modal", function() {
+    // draggable 属性规定元素是否可拖动
+    $(this).draggable({
+        handle: ".modal-header", // 只能点击头部拖动
+        cursor: 'move' //光标呈现为指示链接的指针（一只手）,
+    });
+    $(this).css("overflow", "hidden"); // 防止出现滚动条，出现的话，你会把滚动条一起拖着走的
+});
+
+// 解决403报错
+function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = jQuery.trim(cookies[i]);
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue =   decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+var csrftoken = getCookie('csrftoken');
+function csrfSafeMethod(method) {
+    // these HTTP methods do not require CSRF protection
+    return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+}
+$.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }
+});
+// 解决403报错
+    
+(function() {
+$(function() {
+    var sidebar = $(".sidebar");
+    var contentOverlay = $(".content-overlay"); // 获取内容遮罩层
+    var icon = $("#justify-icon");
+    
+    var collapseMyMenu, expandMyMenu, hideMenuTexts, showMenuTexts;
+    expandMyMenu = function() {
+        return $("nav.sidebar").removeClass("sidebar-menu-collapsed").addClass("sidebar-menu-expanded");
+    };
+    collapseMyMenu = function() {
+        return $("nav.sidebar").removeClass("sidebar-menu-expanded").addClass("sidebar-menu-collapsed");
+    };
+
+    return $("#justify-icon").click(function(e) {
+        if ($(this).parent("nav.sidebar").hasClass("sidebar-menu-collapsed")) {
+            expandMyMenu();
+            $("#overlay").css({width: "800px"}); // 打开幕布
+            $(".content-overlay").show(); // 显示内容遮罩层
+            $(this).css({
+                transform: "rotate(90deg)",
+                color: "white",
+                fontSize: "24px",
+                fontStyle: "normal",
+                display: "block"
+            });
+        } else if ($(this).parent("nav.sidebar").hasClass("sidebar-menu-expanded")) {
+            collapseMyMenu();
+            $("#overlay").css({width: "0"}); // 关闭幕布
+            $(".content-overlay").hide(); // 隐藏内容遮罩层
+            $(this).css({
+                transform: "rotate(180deg)",
+                color: "white",
+                fontSize: "24px",
+                fontStyle: "normal",
+                display: "block"
+            });
+
+        }
+        return false;
+    });
+});
+}).call(this);
+
+$(document).ready(function() {
+var sidebar = $(".sidebar");
+var contentOverlay = $("#content-overlay"); // 获取内容遮罩层
+var icon = $("#justify-icon");
+// 为内容遮罩层添加点击事件
+contentOverlay.on("click", function() {
+    // 如果扩展菜单是打开状态，执行缩回菜单的操作
+    if (sidebar.hasClass("sidebar-menu-expanded")) {
+        $("nav.sidebar").removeClass("sidebar-menu-expanded").addClass("sidebar-menu-collapsed");
+        $("#overlay").css({width: "0"}); // 关闭幕布
+        $(".content-overlay").hide(); // 隐藏内容遮罩层
+        icon.css({
+            transform: "rotate(180deg)",
+            color: "white",
+            fontSize: "24px",
+            fontStyle: "normal",
+            display: "block"
+        });
+    }
+});
+})
+
+window.onload=function(){
+    consID = $("#consID").html();
+    // 获取所有策略
+    $.ajax({
+        type: "POST",
+        url: "http://127.0.0.1:8111/Aspire/GetAllStrategy_for_cons/",
+        data: {
+            'constitution_id': consID,
+        },
+        dataType: 'json',
+        success: function(result) {
+            strategies = result['strategy_list']
+            const strategyList = document.getElementById('strategy_set_list');
+            // 清空现有列表（保留添加按钮）
+            strategyList.innerHTML = '';
+
+            // 添加策略列表项
+            strategies.forEach(strategy => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <a href="http://127.0.0.1:8111/Aspire/StrategyView/${strategy.ID}/" class="strategy-link">
+                        ${strategy.strategy_name}
+                    </a>
+                    <hr>
+                `;
+                strategyList.appendChild(li);
+
+            });
+        }
+    })
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('aiChatSidebar');
+    const handle = document.getElementById('sidebarResize');
+    let isResizing = false;
+    let lastDownX = 0;
+    
+    handle.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        lastDownX = e.clientX;
+        handle.classList.add('active');
+        
+        // 添加临时的全屏遮罩来捕获鼠标事件
+        const overlay = document.createElement('div');
+        overlay.style.position = 'fixed';
+        overlay.style.top = '0';
+        overlay.style.left = '0';
+        overlay.style.right = '0';
+        overlay.style.bottom = '0';
+        overlay.style.zIndex = '10000';
+        overlay.style.cursor = 'col-resize';
+        document.body.appendChild(overlay);
+        
+        const onMouseMove = (e) => {
+            if (!isResizing) return;
+            
+            const delta = lastDownX - e.clientX;
+            const newWidth = sidebar.offsetWidth + delta;
+            
+            // 限制最小和最大宽度
+            if (newWidth >= 300 && newWidth <= 800) {
+                sidebar.style.width = `${newWidth}px`;
+                lastDownX = e.clientX;
+            }
+        };
+        
+        const onMouseUp = () => {
+            isResizing = false;
+            handle.classList.remove('active');
+            document.body.removeChild(overlay);
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        };
+        
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    });
+    
+    // 防止文本选择
+    handle.addEventListener('selectstart', (e) => e.preventDefault());
+});
+
+// 知识库交互逻辑
+class KnowledgeManager {
+    constructor() {
+        this.currentPage = null;
+        this.pages = [];
+        this.autoSaveTimer = null;
+        this.searchTimeout = null;
+        this.editor = null; // 确保 editor 在构造函数中初始化
+        this.init();
+        this.initAutoSave();
+        this.initAIChat();
+    }
+
+    async init() {
+        try {
+            this.initializeEvents();
+            this.initEditor(); // 确保在加载数据后初始化编辑器
+            await this.loadInitialData();
+            
+        } catch (error) {
+            console.error('初始化失败:', error);
+            Swal.fire('错误', '加载页面失败', 'error');
+        }
+    }
+
+    initEditor() {
+        const pageContentElement = document.getElementById('pageContent');
+        if (!pageContentElement) {
+            console.error('pageContent element not found');
+            return;
+        }
+
+        // 初始化 EasyMDE 编辑器
+        this.editor = new EasyMDE({
+            element: pageContentElement,
+            autoDownloadFontAwesome: false,
+            placeholder: "开始输入内容...",
+            spellChecker: false,
+            status: ["lines", "words"],
+            autofocus: true,
+            toolbar: ["bold", "italic", "|", 
+                     "heading-1", "heading-2", "heading-3", "|",
+                     "quote", "code", "unordered-list", "ordered-list", "|",
+                     "link", "image", "|",
+                     "preview", "side-by-side", "fullscreen"],
+            renderingConfig: {
+                singleLineBreaks: false,
+                codeSyntaxHighlighting: true,
+            },
+            previewRender: (plainText) => {
+                return marked.parse(plainText);
+            },
+            sideBySideFullscreen: false
+        });
+
+        // 监听编辑器内容变化
+        this.editor.codemirror.on('change', () => {
+            console.log('Content changed, starting auto-save');
+            this.startAutoSave();
+        });
+    }
+
+    // 获取CSRF Token
+    getCsrfToken() {
+        const name = 'csrftoken';
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // 获取通用请求头
+    getHeaders() {
+        return {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': this.getCsrfToken()
+        };
+    }
+
+    initializeEvents() {
+        // 添加页面按钮事件 - 修改这里
+        const addPageBtn = document.querySelector('.add-page-btn');
+        if (addPageBtn) {
+            addPageBtn.addEventListener('click', () => this.handleAddPage(0));
+        }
+
+        // 搜索框事件
+        const searchInput = document.querySelector('.search-box input');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => this.handleSearch(e));
+        }
+
+        // 页面标题变化事件
+        const titleInput = document.getElementById('pageTitle');
+        if (titleInput) {
+            titleInput.addEventListener('input', () => this.startAutoSave());
+        }
+
+        // 编辑器内容变化事件
+        const editorContent = document.getElementById('pageContent');
+        if (editorContent) {
+            editorContent.addEventListener('input', () => this.startAutoSave());
+        }
+    }
+
+    // 初始化数据加载
+    async loadInitialData() {
+        try {
+            // 获取所有页面
+            await this.loadPages();
+            
+            // 如果有页面，加载第一个页面
+            if (this.pages.length > 0) {
+                await this.switchPage(this.pages[0].id);
+            }
+        } catch (error) {
+            console.error('加载初始数据失败:', error);
+            throw error;
+        }
+    }
+
+    // 加载页面数据
+    async loadPages() {
+        try {
+            const response = await fetch('http://127.0.0.1:8111/Aspire/GetKnowledgepages/', {
+                method: 'POST',
+                headers: this.getHeaders()
+            });
+            
+            if (!response.ok) throw new Error('获取页面失败');
+            const result = await response.json();
+            
+            if (result.status === 'success') {
+                this.pages = result.data.map(page => ({
+                    id: page.id,
+                    title: page.title,
+                    count: page.count,
+                    parent_id: page.parent_id,
+                    children: page.children || [],
+                    createTime: page.create_time,
+                    lastModified: page.last_modified
+                }));
+                
+                // 渲染页面列表
+                this.renderPagesList();
+            } else {
+                throw new Error(result.message || '获取页面失败');
+            }
+        } catch (error) {
+            console.error('加载页面失败:', error);
+            throw error;
+        }
+    }
+
+    // 构建页面树结构
+    buildPagesTree(pages) {
+        const pageMap = new Map();
+        const rootPages = [];
+
+        // 首先创建所有页面的映射
+        pages.forEach(page => {
+            pageMap.set(page.id, {
+                ...page,
+                children: []
+            });
+        });
+
+        // 构建树结构
+        pages.forEach(page => {
+            const pageWithChildren = pageMap.get(page.id);
+            if (page.parent_pageID === 0) {
+                rootPages.push(pageWithChildren);
+            } else {
+                const parent = pageMap.get(page.parent_pageID);
+                if (parent) {
+                    parent.children.push(pageWithChildren);
+                }
+            }
+        });
+
+        return rootPages;
+    }
+
+    // 渲染页面列表
+    renderPagesList(pages = null) {
+        const pagesTree = document.getElementById('pagesTree');
+        if (!pagesTree) {
+            console.error('找不到页面树容器元素');
+            return;
+        }
+
+        const pagesToRender = pages || this.pages;
+        try {
+            pagesTree.innerHTML = this.buildPageTreeHTML(pagesToRender);
+            this.bindPageEvents();
+        } catch (error) {
+            console.error('渲染页面树失败:', error);
+        }
+    }
+
+    // 构建页面树HTML
+    buildPageTreeHTML(pages, level = 0) {
+        if (!pages || !pages.length) return '';
+        
+        return pages.map(page => `
+            <div class="page-item-wrapper">
+                <div class="page-item ${this.currentPage?.id === page.id ? 'active' : ''}"
+                     data-id="${page.id}" style="padding-left: ${level * 12}px">
+                    <div class="page-item-content">
+                        ${page.children?.length ? `
+                            <div class="page-toggle">
+                                <i class="bi bi-chevron-down"></i>
+                            </div>
+                        ` : '<div style="width: 22px"></div>'}
+                        <i class="bi bi-file-text"></i>
+                        <span class="page-title">${page.title || '无标题'}</span>
+                    </div>
+                    <div class="page-actions">
+                        <button class="page-action-btn add" data-parent-id="${page.id}" title="添加子页面">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                        <button class="page-action-btn delete" data-page-id="${page.id}" title="删除页面">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                ${page.children?.length ? `
+                    <div class="page-children">
+                        ${this.buildPageTreeHTML(page.children, level + 1)}
+                    </div>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    // 绑定页面事件
+    bindPageEvents() {
+        // 页面点击事件
+        document.querySelectorAll('.page-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                if (!e.target.closest('.page-toggle, .page-action-btn')) {
+                    const pageId = parseInt(item.dataset.id);
+                    this.switchPage(pageId);
+                }
+            });
+        });
+
+        // 折叠/展开按钮事件
+        document.querySelectorAll('.page-toggle').forEach(toggle => {
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const pageItem = e.target.closest('.page-item-wrapper');
+                const children = pageItem.querySelector('.page-children');
+                if (children) {
+                    children.style.display = children.style.display === 'none' ? 'block' : 'none';
+                    toggle.classList.toggle('collapsed');
+                }
+            });
+        });
+
+        // 添加子页面按钮事件
+        document.querySelectorAll('.page-action-btn.add').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const parentId = parseInt(btn.dataset.parentId);
+                console.log('Add button clicked with parent ID:', parentId); // 调试日志
+                this.handleAddPage(parentId);
+            });
+        });
+
+        // 删除页面按钮事件
+        document.querySelectorAll('.page-action-btn.delete').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const pageId = parseInt(btn.dataset.pageId);
+                this.deletePage(pageId);
+            });
+        });
+    }
+
+    // 切换页面
+    async switchPage(pageId) {
+        try {
+            // 保存当前页面
+            await this.saveCurrentPage();
+
+            // 获取新页面内容
+            const response = await fetch(`http://127.0.0.1:8111/Aspire/GetKnowledgePageContent/${pageId}/`, {
+                method: 'POST',
+                headers: this.getHeaders()
+            });
+
+            if (!response.ok) throw new Error('获取页面内容失败');
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                this.currentPage = result.data;
+
+                // 确保编辑器已初始化
+                if (!this.editor) {
+                    console.error('Editor is not initialized');
+                    return;
+                }
+
+                // 更新编辑器内容
+                this.editor.value(this.currentPage.content || '');
+
+                // 更新标题
+                const titleInput = document.getElementById('pageTitle');
+                if (titleInput) {
+                    titleInput.value = this.currentPage.title || '无标题';
+                }
+
+                // 更新UI状态
+                document.querySelectorAll('.page-item').forEach(item => {
+                    item.classList.toggle('active', parseInt(item.dataset.id) === pageId);
+                });
+
+                // 更新最后修改时间
+                const lastModifiedSpan = document.getElementById('lastModified');
+                if (lastModifiedSpan) {
+                    lastModifiedSpan.textContent = this.formatDateTime(this.currentPage.last_modified);
+                }
+            } else {
+                throw new Error(result.message || '获取页面内容失败');
+            }
+        } catch (error) {
+            console.error('切换页面失败:', error);
+            Swal.fire('错误', '切换页面失败', 'error');
+        }
+    }
+
+    // 渲染编辑器
+    renderEditor() {
+        if (!this.currentPage) return;
+
+        const titleInput = document.getElementById('pageTitle');
+        const lastModifiedSpan = document.getElementById('lastModified');
+
+        if (titleInput) {
+            titleInput.value = this.currentPage.title || '无标题';
+        }
+
+        // 使用 EasyMDE 的 API 更新编辑器内容
+        if (this.editor) {
+            this.editor.value(this.currentPage.content || '');
+        } else {
+            console.error('Editor is not initialized');
+        }
+
+        if (lastModifiedSpan) {
+            lastModifiedSpan.textContent = this.formatDateTime(this.currentPage.last_modified);
+        }
+
+        document.querySelectorAll('.page-item').forEach(item => {
+            item.classList.toggle('active', parseInt(item.dataset.id) === this.currentPage.id);
+        });
+    }
+
+    // 创建页面
+    async handleAddPage(parentId = 0) {
+        try {
+            const response = await fetch('http://127.0.0.1:8111/Aspire/CreateKnowledgepage/', {
+                method: 'POST',
+                headers: this.getHeaders(),
+                body: JSON.stringify({ 
+                    title: '无标题',
+                    parent_id: parseInt(parentId)
+                })
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                if (result.status === 'success') {
+                    const newPage = result.data;
+                    
+                    // 将新页面添加到正确的位置
+                    if (parentId === 0) {
+                        this.pages.push(newPage);
+                    } else {
+                        this.addPageToParent(this.pages, parentId, newPage);
+                    }
+                    
+                    // 重新渲染页面树
+                    this.renderPagesList();
+                    
+                    // 切换到新页面
+                    await this.switchPage(newPage.id);
+                    
+                    // 聚焦到标题输入框
+                    const titleInput = document.getElementById('pageTitle');
+                    if (titleInput) {
+                        titleInput.focus();
+                        titleInput.select();
+                    }
+                } else {
+                    throw new Error(result.message || '创建页面失败');
+                }
+            }
+        } catch (error) {
+            console.error('创建页面失败:', error);
+            Swal.fire('错误', '创建页面失败', 'error');
+        }
+    }
+    // 添加辅助方法来处理页面树
+    addPageToParent(pages, parentId, newPage) {
+        for (let page of pages) {
+            if (page.id === parentId) {
+                if (!page.children) {
+                    page.children = [];
+                }
+                page.children.push(newPage);
+                return true;
+            }
+            if (page.children && page.children.length) {
+                if (this.addPageToParent(page.children, parentId, newPage)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 自动保存
+    startAutoSave() {
+        clearTimeout(this.autoSaveTimer);
+        this.autoSaveTimer = setTimeout(() => this.saveCurrentPage(), 2000);
+    }
+
+    // 保存当前页面
+    async saveCurrentPage(isAutoSave = false) {
+        if (!this.currentPage) return;
+
+        const titleInput = document.getElementById('pageTitle');
+        const newTitle = titleInput.value;
+        const newContent = this.editor.value();
+
+        if (newTitle === this.currentPage.title && 
+            newContent === this.currentPage.content) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://127.0.0.1:8111/Aspire/UpdateKnowledgepage/${this.currentPage.id}/`, {
+                method: 'PUT',
+                headers: this.getHeaders(),
+                body: JSON.stringify({
+                    title: newTitle,
+                    content: newContent
+                })
+            });
+
+            if (!response.ok) throw new Error('保存失败');
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                this.currentPage = result.data;
+                const pageItem = document.querySelector(`.page-item[data-id="${this.currentPage.id}"] .page-title`);
+                if (pageItem) pageItem.textContent = newTitle;
+
+                const lastModifiedSpan = document.getElementById('lastModified');
+                if (lastModifiedSpan) {
+                    lastModifiedSpan.textContent = this.formatDateTime(result.data.last_modified);
+                }
+
+                if (isAutoSave) {
+                    this.showSaveStatus('已保存');
+                }
+            } else {
+                throw new Error(result.message || '保存失败');
+            }
+        } catch (error) {
+            console.error('保存页面失败:', error);
+            if (isAutoSave) {
+                this.showSaveStatus('保存失败', true);
+            } else {
+                Swal.fire('错误', '保存失败', 'error');
+            }
+        }
+    }
+
+    async deletePage(pageId) {
+        try {
+            const result = await Swal.fire({
+                title: '确认删除',
+                text: '删除页面将同时删除其所有子页面，此操作不可恢复',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#666',
+                confirmButtonText: '删除',
+                cancelButtonText: '取消'
+            });
+
+            if (result.isConfirmed) {
+                const response = await fetch(`http://127.0.0.1:8111/Aspire/DeleteKnowledgepage/${pageId}/`, {
+                    method: 'DELETE',
+                    headers: this.getHeaders()
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.status === 'success') {
+                        // 从页面树中移除该页面
+                        this.removePageFromTree(pageId);
+                        // 重新渲染页面树
+                        this.renderPagesList();
+                        // 如果当前页面被删除，切换到第一个可用页面
+                        if (this.currentPage?.id === pageId) {
+                            if (this.pages.length > 0) {
+                                await this.switchPage(this.pages[0].id);
+                            } else {
+                                this.currentPage = null;
+                                this.renderEditor();
+                            }
+                        }
+                        Swal.fire('成功', '页面已删除', 'success');
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('删除页面失败:', error);
+            Swal.fire('错误', '删除页面失败', 'error');
+        }
+    }
+
+    // 从页面树中移除页面
+    removePageFromTree(pageId, pages = this.pages) {
+        for (let i = 0; i < pages.length; i++) {
+            if (pages[i].id === pageId) {
+                pages.splice(i, 1);
+                return true;
+            }
+            if (pages[i].children?.length) {
+                if (this.removePageFromTree(pageId, pages[i].children)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 搜索功能
+    handleSearch(e) {
+        clearTimeout(this.searchTimeout);
+        const searchTerm = e.target.value.toLowerCase();
+        
+        this.searchTimeout = setTimeout(() => {
+            const filteredPages = this.filterPages(this.pages, searchTerm);
+            this.renderPagesList(filteredPages);
+        }, 300);
+    }
+
+    // 递归搜索页面
+    filterPages(pages, searchTerm) {
+        return pages.filter(page => {
+            const matchesSearch = page.title.toLowerCase().includes(searchTerm);
+            if (page.children?.length) {
+                page.children = this.filterPages(page.children, searchTerm);
+            }
+            return matchesSearch || (page.children && page.children.length > 0);
+        });
+    }
+
+    // 格式化日期时间
+    formatDateTime(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        
+        // 如果是今天，只显示时间
+        const today = new Date();
+        if (date.toDateString() === today.toDateString()) {
+            return date.toLocaleTimeString('zh-CN', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // 如果是昨天，显示"昨天 HH:mm"
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        if (date.toDateString() === yesterday.toDateString()) {
+            return `昨天 ${date.toLocaleTimeString('zh-CN', {
+                hour: '2-digit',
+                minute: '2-digit'
+            })}`;
+        }
+        
+        // 其他日期显示完整日期和时间
+        return date.toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    initAutoSave() {
+        // 监听内容变化
+        const content = document.getElementById('pageContent');
+        const title = document.getElementById('pageTitle');
+        
+        const handleChange = () => {
+            if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer);
+            console.log('Content changed, starting auto-save'); // 调试日志
+            this.autoSaveTimer = setTimeout(() => this.saveCurrentPage(true), 2000);
+        };
+
+        content.addEventListener('input', handleChange);
+        title.addEventListener('input', handleChange);
+    }
+
+    showSaveStatus(message, isError = false) {
+        const status = document.getElementById('saveStatus');
+        status.textContent = message;
+        status.className = `save-status show ${isError ? 'error' : ''}`;
+
+        setTimeout(() => {
+            status.className = 'save-status';
+        }, 2000);
+    }
+
+    initAIChat() {
+        const toggleBtn = document.getElementById('toggleAIChat');
+        const closeBtn = document.getElementById('closeAIChat');
+        const sidebar = document.getElementById('aiChatSidebar');
+        const sendBtn = document.getElementById('sendMessage');
+        const input = document.getElementById('chatInput');
+
+        // 保存原始宽度
+        let savedWidth = sidebar.style.width || '400px';
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            savedWidth = sidebar.style.width; // 保存当前宽度
+            sidebar.style.width = '0';
+            sidebar.classList.remove('open');
+        });
+
+        sendBtn.addEventListener('click', () => this.sendMessage());
+        
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
+            }
+        });
+    }
+
+    // 给机器人发消息
+    async sendMessage() {
+        const input = document.getElementById('chatInput');
+        const content = input.value.trim();
+
+        if (!content) return;
+
+        console.log('发送消息:', content);
+        this.addMessage(content, 'user');
+        input.value = '';
+
+        try {
+            const messages = document.getElementById('chatMessages');
+            const currentMessage = document.createElement('div');
+            currentMessage.className = 'chat-message ai';
+            
+            // 添加认知进度指示器
+            const progressIndicator = document.createElement('div');
+            progressIndicator.className = 'cognitive-progress';
+            
+            // 初始化5层进度指示器
+            const layers = ['L1', 'L2', 'L3', 'L4'];
+            const layerDescriptions = {
+                'L1': '结构化信息萃取',
+                'L2': '深度认知定位',
+                'L3': '矛盾消解与增强',
+                'L4': '多维重构',
+            };
+            const layerElements = {};
+            
+            // 创建所有层的指示器
+            layers.forEach((layer, index) => {
+                const layerDiv = document.createElement('div');
+                layerDiv.className = 'layer-indicator';
+                layerDiv.setAttribute('data-layer', layer);
+                layerDiv.innerHTML = `
+                    <span class="layer-text">${layerDescriptions[layer]}</span>
+                    <div class="layer-status layer-pending"></div>
+                    <div class="processing-indicator"></div>
+                    <div class="layer-status layer-complete">✓</div>
+                `;
+                progressIndicator.appendChild(layerDiv);
+                layerElements[layer] = {
+                    container: layerDiv,
+                    pending: layerDiv.querySelector('.layer-pending'),
+                    processing: layerDiv.querySelector('.processing-indicator'),
+                    complete: layerDiv.querySelector('.layer-complete'),
+                    text: layerDiv.querySelector('.layer-text')
+                };
+                
+                // 只显示第一层
+                if (index === 0) {
+                    layerDiv.classList.add('visible');
+                }
+            });
+            
+            currentMessage.appendChild(progressIndicator);
+            messages.appendChild(currentMessage);
+
+            // 创建内容块
+            const contentBlock = document.createElement('div');
+            contentBlock.className = 'answer-block';
+            currentMessage.appendChild(contentBlock);
+            let accumulatedText = '';
+
+            const response = await fetch('http://127.0.0.1:8111/Aspire/submitLLM_AIChatMessage_KN/', {
+                method: 'POST',
+                headers: this.getHeaders(),
+                body: JSON.stringify({ 
+                    message: content,
+                    conversationId: this.currentConversationId
+                })
+            });
+
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+            const conversationId = response.headers.get('X-Conversation-ID');
+            if (conversationId) {
+                this.currentConversationId = conversationId;
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                const chunk = decoder.decode(value, { stream: true });
+                buffer += chunk;
+
+                const lines = buffer.split('\n');
+                buffer = lines.pop() || '';
+
+                for (const line of lines) {
+                    if (!line.startsWith('data: ')) continue;
+                    
+                    try {
+                        // 第一层解析
+                        const outerData = JSON.parse(line.slice(5));
+                        console.log('Outer data:', outerData);
+
+                        // 如果外层数据包含content字段且是JSON字符串，进行第二层解析
+                        if (typeof outerData.content === 'string' && 
+                            (outerData.content.startsWith('{') || outerData.content.startsWith('{'))) {
+                            const innerData = JSON.parse(outerData.content);
+                            console.log('Inner data:', innerData);
+
+                            // 处理内层数据
+                            if (innerData.phase) {
+                                // 处理阶段更新
+                                const [layer, status] = innerData.phase.split('_');
+                                if (layerElements[layer]) {
+                                    layerElements[layer].container.classList.add('visible');
+                                    
+                                    if (status === 'start') {
+                                        layerElements[layer].pending.style.display = 'none';
+                                        layerElements[layer].complete.style.display = 'none';
+                                        layerElements[layer].processing.style.display = 'block';
+                                    } else if (status === 'complete') {
+                                        layerElements[layer].pending.style.display = 'none';
+                                        layerElements[layer].processing.style.display = 'none';
+                                        layerElements[layer].complete.style.display = 'block';
+                                        
+                                        const nextLayerIndex = layers.indexOf(layer) + 1;
+                                        if (nextLayerIndex < layers.length) {
+                                            layerElements[layers[nextLayerIndex]].container.classList.add('visible');
+                                        }
+                                    }
+                                    
+                                    if (innerData.message) {
+                                        layerElements[layer].text.textContent = innerData.message;
+                                    }
+                                }
+                            } else if (innerData.content !== undefined) {
+                                // 只处理纯内容（来自L5的响应）
+                                accumulatedText += innerData.content;
+                                contentBlock.innerHTML = this.formatText(accumulatedText);
+                                messages.scrollTop = messages.scrollHeight;
+                            }
+                        } else if (outerData.error) {
+                            // 处理错误
+                            console.error('Error:', outerData.error);
+                            contentBlock.innerHTML = `Error: ${outerData.error}`;
+                        }
+                    } catch (e) {
+                        console.warn('JSON parsing error:', e, 'Raw data:', line);
+                    }
+                }
+            }
+
+        } catch (error) {
+            console.error('Message sending failed:', error);
+            this.addMessage('抱歉，发送消息失败', 'ai');
+        }
+    }
+
+    // 添加格式化方法（如果还没有）
+    formatText(text) {
+        // 处理markdown样式的格式
+        return text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // 粗体
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')              // 斜体
+            .replace(/`(.*?)`/g, '<code>$1</code>')            // 代码
+            .replace(/\n/g, '<br>')                            // 换行
+            .replace(/\[(\d+)\]/g, '<sup>[$1]</sup>');        // 引用标记
+    }
+
+    // 添加清除对话的方法
+    clearConversation() {
+        this.currentConversationId = null;
+        const messages = document.getElementById('chatMessages');
+        if (messages) {
+            messages.innerHTML = '';
+        }
+    }
+
+    // 添加格式化文本的方法
+    formatText(text) {
+        return text
+            // 处理 Markdown 标题 (h1 到 h6)
+            .replace(/^#{1,6}\s+(.+)$/gm, (match, content) => {
+                const level = match.indexOf(' '); // 计算 # 的数量
+                return `<h${level}>${content}</h${level}>`;
+            })
+            // 处理换行符
+            .replace(/\\n/g, '\n')
+            .replace(/\n/g, '<br>')
+            // 处理 Markdown 列表
+            .replace(/^\s*-\s/gm, '• ')
+            .replace(/^\s*\d+\.\s/gm, (match) => `<strong>${match}</strong>`)
+            // 处理 Markdown 加粗
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            // 处理 Markdown 斜体
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            // 处理 Markdown 代码块
+            .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code class="language-$1">$2</code></pre>')
+            // 处理行内代码
+            .replace(/`([^`]+)`/g, '<code>$1</code>')
+            // 处理括号
+            .replace(/（/g, '(')
+            .replace(/）/g, ')')
+            // 处理缩进
+            .replace(/^\s{2,}/gm, (match) => '&nbsp;'.repeat(match.length));
+    }
+
+    addMessage(content, type) {
+        const messages = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chat-message ${type}`;
+        messageDiv.textContent = content;
+        messages.appendChild(messageDiv);
+        messages.scrollTop = messages.scrollHeight;
+    }
+}
+
+
+
+function CreateStrategy(){
+    // var cons_id = $('#consID').html();
+    var str_name = $('#str_name').val();
+    var str_case_tips = $('#str_case_tips').val();
+
+    $.ajax({
+        type: "POST",
+        url: "http://127.0.0.1:8111/Aspire/CreateStrategy/",
+        data: {
+            // 'cons_id': cons_id,
+            'str_name' : str_name,
+            'str_case_tips': str_case_tips,
+        },
+        dataType: 'json',
+        success: function(response) {
+            var strategy_id = response['strategy_id'];
+            var create_time = response['create_time'];
+            var strategy_score = response['strategy_score'];
+            var strategy_substr_num = response['strategy_substr_num'];
+            var strategy_info_integrity = response['strategy_info_integrity'];
+
+            var htm = '<div class="conference-card pp_card w-100" style="width: 18rem;">'+
+            '<div class="card-body"><a href="http://127.0.0.1:8111/RongeCity/Conference/'+strategy_id+'/"><h4 class="card-title pp_title">' + str_name + '<span class="badge rounded-pill bg-warning">effective</span></h4></a>'+
+            '<h6 class="card-subtitle mb-2 text-muted">信息完整度：'+strategy_info_integrity+'</h6>'+
+            '<h6 class="card-subtitle mb-2 text-muted">策略数量：'+strategy_substr_num+'</h6>'+
+            '<div class="d-flex justify-content-between align-items-center time-container">'+
+                '<h6 class="card-subtitle mb-2 text-muted">创建时间：'+create_time+'</h6>'+
+                '<h6 class="card-subtitle mb-2 text-muted">评分'+strategy_score+'</h6>'+
+            '</div>'+            
+            '</div></div>';
+            let li = window.document.createElement("li");
+            li.innerHTML = htm;
+            window.document.getElementById("strategy_list_for_cons").appendChild(li);
+            $('#NewStrategy').modal('hide');
+            // 重置表单
+            const form = $('#NewStrategy form')[0];
+            form.reset();
+
+            // 显示成功消息
+            Swal.fire({
+                title: '创建成功',
+                text: '策略创建完毕',
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonColor: '#506D84',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: '进入策略',
+                cancelButtonText: '返回章程页面'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // 跳转到备忘录页面
+                    window.location.href = `/RongeCity/StrategyView/${strategy_id}/`;
+                } else {
+                    // 返回章程页面
+                    return;
+                }
+            });
+
+        },
+        error: function(xhr, status, error) {
+            alert('发生错误：' + error);
+
+        }
+    });
+}
+
+
+
+// class Editor {
+//     constructor() {
+//         this.init();
+//         this.lastSavedContent = '';
+//         this.lastSavedTitle = '';
+//         this.saveTimeout = null;
+//         this.currentPage = null; // 添加当前页面对象
+//         this.pageId = window.CURRENT_PAGE_ID;
+//     }
+
+//     // 添加设置当前页面的方法
+//     setCurrentPage(page) {
+//         this.currentPage = page;
+//         this.lastSavedTitle = page.title;
+//         this.lastSavedContent = page.content;
+
+//         // 更新编辑器内容
+//         this.editor.value(page.content);
+        
+//         // 更新标题
+//         const titleInput = document.getElementById('pageTitle');
+//         if (titleInput) {
+//             titleInput.value = page.title;
+//         }
+
+//         // 更新最后修改时间
+//         const lastModified = document.getElementById('lastModified');
+//         if (lastModified) {
+//             lastModified.textContent = this.formatDateTime(page.last_modified);
+//         }
+//     }
+
+//     init() {
+//         // 从全局变量获取页面 ID
+//         if (window.CURRENT_PAGE_ID) {
+//             this.pageId = window.CURRENT_PAGE_ID;
+//             this.currentPage = {
+//                 id: this.pageId,
+//                 title: document.getElementById('pageTitle')?.value || '',
+//                 content: this.editor?.value() || '',
+//                 last_modified: document.getElementById('lastModified')?.textContent
+//             };
+//             this.lastSavedTitle = this.currentPage.title;
+//             this.lastSavedContent = this.currentPage.content;
+            
+//             console.log('Initialized with page ID:', this.pageId); // 调试日志
+//         }
+
+//         // 配置 marked
+//         marked.setOptions({
+//             highlight: function(code, lang) {
+//                 if (lang && hljs.getLanguage(lang)) {
+//                     try {
+//                         return hljs.highlight(code, { 
+//                             language: lang 
+//                         }).value;
+//                     } catch (err) {}
+//                 }
+//                 return code; // 如果没有指定语言或出错，返回原始代码
+//             },
+//             pedantic: false,
+//             gfm: true,
+//             breaks: true,
+//             sanitize: false,
+//             smartypants: false,
+//             xhtml: false
+//         });
+
+//         // 保持原有的 EasyMDE 配置不变
+//         this.editor = new EasyMDE({
+//             element: document.getElementById('pageContent'),
+//             autoDownloadFontAwesome: false,
+//             placeholder: "开始输入内容...",
+//             spellChecker: false,
+//             status: ["lines", "words"],
+//             autofocus: true,
+//             toolbar: ["bold", "italic", "|", 
+//                      "heading-1", "heading-2", "heading-3", "|",
+//                      "quote", "code", "unordered-list", "ordered-list", "|",
+//                      "link", "image", "|",
+//                      "preview", "side-by-side", "fullscreen"],
+//             renderingConfig: {
+//                 singleLineBreaks: false,
+//                 codeSyntaxHighlighting: true,
+//             },
+//             previewRender: (plainText) => {
+//                 return marked.parse(plainText);
+//             },
+//             sideBySideFullscreen: false
+//         });
+
+//         // 监听标题变化
+//         const titleInput = document.getElementById('pageTitle');
+//         titleInput.addEventListener('input', () => {
+//             console.log('Title changed, starting auto-save'); // 调试日志
+//             this.startAutoSave();
+//         });
+
+//         // 监听编辑器内容变化
+//         this.editor.codemirror.on('change', () => {
+//             console.log('Content changed, starting auto-save'); // 调试日志
+//             this.startAutoSave();
+//         });
+//     }
+//     startAutoSave() {
+//         console.log('startAutoSave called'); // 调试日志
+//         if (this.saveTimeout) {
+//             clearTimeout(this.saveTimeout);
+//         }
+
+//         this.saveTimeout = setTimeout(() => {
+//             console.log('Executing auto-save'); // 调试日志
+//             this.saveCurrentPage(true);
+//         }, 2000);
+//     }
+
+//     async saveCurrentPage(isAutoSave = false) {
+//         // 如果没有 currentPage，尝试从 URL 获取页面 ID
+//         if (!this.pageId) {
+//             console.log('No page ID available');
+//             return;
+//         }
+
+//         const titleInput = document.getElementById('pageTitle');
+//         const newTitle = titleInput.value;
+//         const newContent = this.editor.value();
+
+//         console.log('Saving page:', {
+//             id: this.pageId,
+//             title: newTitle,
+//             content: newContent.substring(0, 50) + '...'
+//         });
+
+//         try {
+//             const response = await fetch(`/Aspire/UpdateKnowledgepage/${pageId}/`, {
+//                 method: 'PUT',
+//                 headers: {
+//                     'Content-Type': 'application/json',
+//                     'X-CSRFToken': this.getCSRFToken()
+//                 },
+//                 body: JSON.stringify({
+//                     title: newTitle,
+//                     content: newContent
+//                 })
+//             });
+
+//             if (!response.ok) {
+//                 throw new Error('保存失败');
+//             }
+
+//             const result = await response.json();
+
+//             if (result.status === 'success') {
+//                 // 更新最后保存的内容
+//                 this.lastSavedContent = newContent;
+//                 this.lastSavedTitle = newTitle;
+                
+//                 // 更新 currentPage
+//                 this.currentPage = {
+//                     id: pageId,
+//                     title: newTitle,
+//                     content: newContent,
+//                     last_modified: result.data.last_modified
+//                 };
+
+//                 // 更新最后修改时间
+//                 const lastModified = document.getElementById('lastModified');
+//                 if (lastModified) {
+//                     lastModified.textContent = this.formatDateTime(result.data.last_modified);
+//                 }
+
+//                 // 显示保存状态
+//                 this.updateSaveStatus(isAutoSave ? '已自动保存' : '已保存');
+//             } else {
+//                 throw new Error(result.message || '保存失败');
+//             }
+
+//         } catch (error) {
+//             console.error('保存失败:', error);
+//             this.updateSaveStatus('保存失败', true);
+            
+//             if (!isAutoSave) {
+//                 alert('保存失败: ' + error.message);
+//             }
+//         }
+//     }
+//     getCSRFToken() {
+//         return document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+//     }
+//     formatDateTime(dateString) {
+//         if (!dateString) return '';
+//         const date = new Date(dateString);
+        
+//         // 如果是今天，只显示时间
+//         const today = new Date();
+//         if (date.toDateString() === today.toDateString()) {
+//             return date.toLocaleTimeString('zh-CN', {
+//                 hour: '2-digit',
+//                 minute: '2-digit'
+//             });
+//         }
+        
+//         // 如果是昨天，显示"昨天 HH:mm"
+//         const yesterday = new Date(today);
+//         yesterday.setDate(yesterday.getDate() - 1);
+//         if (date.toDateString() === yesterday.toDateString()) {
+//             return `昨天 ${date.toLocaleTimeString('zh-CN', {
+//                 hour: '2-digit',
+//                 minute: '2-digit'
+//             })}`;
+//         }
+        
+//         // 其他日期显示完整日期和时间
+//         return date.toLocaleString('zh-CN', {
+//             month: '2-digit',
+//             day: '2-digit',
+//             hour: '2-digit',
+//             minute: '2-digit'
+//         });
+//     }
+//     updateSaveStatus(message, isError = false) {
+//         const status = document.getElementById('saveStatus');
+//         if (status) {
+//             status.textContent = message;
+//             status.className = `save-status ${isError ? 'error' : ''} show`;
+            
+//             // 3秒后隐藏状态
+//             setTimeout(() => {
+//                 status.className = 'save-status';
+//             }, 3000);
+//         }
+//     }
+
+//     updateLastModified() {
+//         const lastModified = document.getElementById('lastModified');
+//         if (lastModified) {
+//             const now = new Date();
+//             lastModified.textContent = now.toLocaleString('zh-CN', {
+//                 hour: '2-digit',
+//                 minute: '2-digit'
+//             });
+//         }
+//     }
+
+//     setInitialContent() {
+//         this.editor.value(`# 欢迎使用 Markdown 编辑器
+
+// 这是一个支持实时预览的 Markdown 编辑器。
+
+// ## 代码示例
+
+// \`\`\`python
+// def hello_world():
+//     print("Hello, World!")
+//     return True
+// \`\`\`
+
+// \`\`\`javascript
+// function helloWorld() {
+//     console.log("Hello, World!");
+//     return true;
+// }
+// \`\`\`
+
+// ## 其他功能
+
+// 1. 实时预览
+// 2. 语法高亮
+// 3. 自动保存
+// 4. 全屏编辑
+
+// > 这是一段引用文本
+
+// **粗体** 和 *斜体*
+// `);
+//     }
+// }
+
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+    window.knowledgeManager = new KnowledgeManager();
+    // window.editor = new Editor();
+});
+</script>
+</html>

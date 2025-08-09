@@ -1,0 +1,48 @@
+/* --- 文件构件卡片 (“构件陈列柜”) 专属宪法 --- */
+.knowledge-card.file-card {
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.file-card-icon-container {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+}
+
+.file-card-info {
+    overflow: hidden; /* Important for text ellipsis */
+    display: flex;
+    flex-direction: column;
+}
+
+.file-card-name {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-card-meta {
+    font-size: 0.8rem;
+    color: var(--theme-text-secondary);
+    margin-top: 4px;
+}
+
+.knowledge-card.file-card.broken-card {
+    color: var(--theme-text-secondary);
+}
+
+.knowledge-card.file-card.previewable {
+    cursor: pointer;
+}

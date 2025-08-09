@@ -1,0 +1,2214 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"> -->
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/bootstrap-table/1.20.2/bootstrap-table.css">
+<!-- Latest compiled and minified CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/css/bootstrap-select.min.css">
+<!-- 富文本 -->
+<link rel="stylesheet" href="{% static 'css/editor.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/strategy-center.css' %}">
+
+<style>
+body {
+    background-color: #F0F4F7; 
+    color: #7A839E;
+    height: 100%;
+    overflow-y: auto;
+    position: relative; /* 确保 body 是定位上下文 */
+}
+
+
+/* 数据选择 */
+/* 数据控制区域 */
+.data-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+}
+
+.search-box i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    font-size: 14px;
+}
+
+.search-box input {
+    padding-left: 32px;
+    border-radius: 6px;
+}
+
+.upload-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #e0e0e0;
+    background: white;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #666;
+    transition: all 0.2s;
+}
+
+.upload-btn:hover {
+    background: #f5f5f5;
+    border-color: #d0d0d0;
+}
+
+/* 数据表格样式，用于选择实时数据 */
+.data-table-container {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* 表头样式 */
+.data-table thead th {
+    background: #f8f9fa;
+    font-weight: 500;
+    color: #666;
+    text-align: left;
+    padding: 12px;
+}
+
+/* 表格行悬停效果 */
+.data-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+/* 表格选中状态 */
+.data-table-container.has-selected {
+    border-color: #2196f3;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    font-size: 13px;
+    border-bottom: 1px solid #eee;
+}
+
+.data-table th {
+    background: #f8f9fa;
+    font-weight: 500;
+    color: #666;
+    text-align: left;
+}
+
+.data-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.checkbox-col {
+    width: 40px;
+    padding: 0 8px !important; /* 减小复选框列的内边距 */
+    text-align: center;
+}
+
+/* 数据类别列表样式 */
+.data-categories {
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fff;
+}
+.categories-scroll {
+    overflow-x: auto;
+    padding: 0.5rem 1rem;
+}
+.categories-list {
+    display: flex;
+    gap: 1rem;
+    min-width: min-content;
+}
+
+.category-item {
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.category-item:hover {
+    background: #f8f9fa;
+}
+.category-item.active {
+    background: #e9ecef;
+    color: #0d6efd;
+}
+.category-item i {
+    font-size: 1rem;
+}
+.category-item .badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    background: #6c757d;
+    color: white;
+    border-radius: 999px;
+}
+
+
+/* 底部对话框 */
+/* 主容器 */
+.strategy-chat-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: transparent;
+    z-index: 1000;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+/* 底部输入区域 */
+.strategy-chat-footer {
+    position: relative;
+    background: transparent;
+}
+
+/* 输入容器 */
+.strategy-input-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 16px;
+    border: 1px solid rgba(229, 231, 235, 0.5);
+    padding: 0.75rem 1rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.strategy-input-container:focus-within {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(80, 109, 132, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 文本输入框 */
+.strategy-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 0.5rem;
+    line-height: 1.5;
+    font-size: 0.95rem;
+    max-height: 150px;
+    overflow-y: auto;
+    background: transparent;
+    color: #334155;
+}
+
+.strategy-input::placeholder {
+    color: #94a3b8;
+}
+
+/* 发送按钮 */
+.strategy-submit-btn {
+    background: transparent;
+    color: #506D84;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+.strategy-submit-btn:hover {
+    color: #3c5a6f;
+    background: rgba(80, 109, 132, 0.1);
+}
+
+.strategy-submit-btn i {
+    font-size: 1.1rem;
+}
+
+/* 自定义滚动条 */
+.strategy-input::-webkit-scrollbar {
+    width: 3px;
+}
+
+.strategy-input::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.strategy-input::-webkit-scrollbar-thumb {
+    background: rgba(203, 213, 225, 0.5);
+    border-radius: 3px;
+}
+
+.strategy-input::-webkit-scrollbar-thumb:hover {
+    background: rgba(203, 213, 225, 0.8);
+}
+
+/* 添加快捷键提示样式 */
+.input-tips {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 4px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.strategy-input-container:focus-within .input-tips {
+    opacity: 1;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .strategy-chat-container {
+        padding: 0.75rem;
+    }
+    
+    .strategy-input-container {
+        border-radius: 12px;
+    }
+}
+
+
+/* 策略集 */
+/* 策略集容器 */
+.strategy-sets-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* 类别导航 */
+.sim-categories {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 15px;
+}
+
+.categories-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.categories-list::-webkit-scrollbar {
+    display: none;
+}
+
+.categories-list .nav-link {
+    padding: 10px 15px;
+    color: #64748b;
+    border: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.categories-list .nav-link:hover {
+    color: #3b82f6;
+}
+
+.categories-list .nav-link.active {
+    color: #3b82f6;
+    border-bottom-color: #3b82f6;
+}
+
+/* 数据表格 */
+.strategy-data-table {
+    padding: 15px;
+}
+
+.situation-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.situation-name span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 空情势状态样式 */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem;
+    color: #94a3b8;
+}
+
+.empty-state i {
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* 固定底部按钮样式 */
+.simulation-footer {
+    position: absolute;  /* 保持绝对定位 */
+    bottom: 0;          /* 固定在底部 */
+    left: 0;
+    right: 0;
+    background: transparent;  /* 背景透明 */
+    padding: 16px 24px;
+    display: flex;                /* 使用 flex 布局 */
+    flex-direction: column;       /* 垂直方向排列 */
+}
+/* 添加左右渐变遮罩 */
+.simulation-footer::before,
+.simulation-footer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 60px;  /* 渐变宽度 */
+    pointer-events: none;  /* 确保不影响按钮点击 */
+}
+
+/* 左侧渐变 */
+.simulation-footer::before {
+    left: 0;
+    background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0) 100%
+    );
+}
+/* 右侧渐变 */
+.simulation-footer::after {
+    right: 0;
+    background: linear-gradient(
+        to left,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0) 100%
+    );
+}
+
+/* 内容区域 - 允许滚动 */
+.form-panel-content {
+    flex: 1;                     /* 占据剩余空间 */
+    overflow-y: auto;            /* 允许垂直滚动 */
+    padding: 24px;
+    padding-bottom: 24px;        /* 减小底部内边距，因为不需要为固定按钮留空间 */
+}
+.footer-content {
+    display: flex;
+    justify-content: center;  /* 改为居中对齐 */
+    align-items: center;      /* 垂直居中 */
+    gap: 12px;
+}
+
+.footer-actions {
+    position: flex;  /* 保持绝对定位 */
+    gap: 12px;
+}
+/* 按钮悬停效果 */
+.footer-actions .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+.footer-actions .btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    box-shadow: 0 2px 4px rgba(13, 110, 253, 0.2);
+}
+
+.footer-actions .btn-outline-secondary {
+    border-color: #dee2e6;
+    color: #6c757d;
+}
+
+.footer-actions .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+</style>
+
+</head>
+
+<body>
+    <div class="wrapper d-flex align-items-stretch">
+        <div class="profile">
+            <img src="{% static 'img/E.jpg' %}" alt="User Avatar">
+            <div class="profile-dropdown">
+                <a href="#">消息</a>
+                <a href="{% url 'Users:personcenter' %}">个人中心</a>
+            </div>
+        </div>
+        <nav class='sidebar sidebar-menu-collapsed'>
+            <a href='#' id='justify-icon'>
+                <span class='glyphicon glyphicon-align-justify'></span><i class="bi bi-list"></i>
+            </a>
+            <ul>
+                <li><a class="sidebar-func-li" href="{% url 'Aspire:Parliament' %}">Alfred</a></li>
+                <hr>
+                <li><a class="sidebar-func-li" href="{% url 'Aspire:Parliament' %}">Parliament</a></li>
+            </ul>
+
+            <a href='#' id='logout-icon' title='Logout'>
+                <span class='glyphicon glyphicon-off'></span>
+            </a>
+        </nav>
+
+        <div id="overlay">
+            <div>
+                <h1><strong>LONGLADDER<br>MODEL Essence</strong></h1>
+                <hr class="secmenu_hr">
+            </div>
+            <div class="row">
+
+            </div>
+        </div>
+        <div class="content-overlay" id="content-overlay"></div> <!-- 添加内容遮罩层 -->
+        <!-- 决策中心列表 -->
+        <nav id="sidebar-strategy">
+            <div class="p-4">
+                <h3>Strategy</h3>
+                <h3>Center</h3>
+
+                <div style="margin-top: 30px;"></div>
+                <details class="rc_constitution_sidebar_section" open>
+                    <summary class="rc_constitution_sidebar_summary">
+                        <i class="bi bi-chevron-right rc_constitution_sidebar_icon"></i>
+                        <span class="h4">决策中心</span>
+                    </summary>
+                    <ul class="list-unstyled components mb-5" id="strategy_center_list">
+                        <li class="rc_strategy_page_active"><a href="http://127.0.0.1:8111/Aspire/SimulationView/">Simulation</a><hr></li>
+                        <li><a href="http://127.0.0.1:8111/Aspire/RealTimeView/">RealTime Info</a><hr></li>
+                        <li><a href="http://127.0.0.1:8111/Aspire/KnowLedgeView/">KnowLedge Ware</a><hr></li>
+                    </ul>
+                </details>
+
+                <details class="rc_constitution_sidebar_section" open>
+                    <summary class="rc_constitution_sidebar_summary">
+                        <i class="bi bi-chevron-right rc_constitution_sidebar_icon"></i>
+                        <span class="h4">策略集</span>
+                    </summary>
+                    <ul class="list-unstyled components mb-5" id="strategy_set_list"></ul>
+                    <button class="rc_constitution_sidebar_inner_btn" data-bs-toggle="modal" data-bs-target="#NewStrategy">
+                        <i class="bi bi-plus-lg rc_constitution_sidebar_inner_icon"></i>
+                        <span>添加策略</span>
+                    </button>
+                </details>
+            </div>
+        </nav>
+
+        <!-- Page Content  -->
+        <div id="content" class="p-4 p-md-5 pt-5">
+            <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'Aspire:Parliament' %}">Parliament</a></li>
+                    <li class="breadcrumb-item" aria-current="page">StrategyCenter</li>
+                    <li class="breadcrumb-item active" aria-current="page">Simulation</li>
+                </ol>
+            </nav>
+
+            <!-- 仪表盘
+            <div class="dashboard-container mb-4">
+                <div class="dashboard-wrapper">
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <div class="dashboard-content">
+                            <h3 class="dashboard-value">7</h3>
+                            <p class="dashboard-label">构建场景数量</p>
+                        </div>
+                        <div class="dashboard-divider"></div>
+                    </div>
+            
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">
+                            <i class="bi bi-list"></i>
+                        </div>
+                        <div class="dashboard-content">
+                            <h3 class="dashboard-value">42</h3>
+                            <p class="dashboard-label">条件数量</p>
+                        </div>
+                        <div class="dashboard-divider"></div>
+                    </div>
+            
+                    <div class="dashboard-card">
+                        <div class="dashboard-icon">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                        <div class="dashboard-content">
+                            <h3 class="dashboard-value">61</h3>
+                            <p class="dashboard-label">策略评分</p>
+                        </div>
+                        <div class="dashboard-divider"></div>
+                    </div>
+                </div>
+            </div> -->
+            
+            <div class="strategy-info-card">
+                <div class="strategy-info-header">
+                    <!-- <h1 class="strategy-title" id="strName">Simulation</h1> -->
+                    <h5 class="strategy-title" id="strName"><b>实时推演</b><h5>
+                </div>
+                <!-- 隐藏的ID信息 -->
+                <div id="consID" hidden>{{ strData.cons_id }}</div>
+
+            </div>
+
+
+            <!-- 推演主页面内容 -->
+            <div class="simulation-content">
+                <!-- 工具栏 -->
+                <div class="simulation-toolbar">
+                    <button class="toolbar-btn" id="showInfoCard" title="显示信息卡片">
+                        <i class="bi bi-card-list"></i>
+                    </button>
+                    <div class="toolbar-divider"></div>
+
+                    <button class="toolbar-btn" title="开始模拟">
+                        <i class="bi bi-play-fill"></i>
+                    </button>
+                    <button class="toolbar-btn" title="暂停">
+                        <i class="bi bi-pause-fill"></i>
+                    </button>
+                    <button class="toolbar-btn" title="重置">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                    
+                </div>
+            
+                <!-- 信息卡片 -->
+                <div class="info-card" id="infoCard" style="display: none;">
+                    <div class="info-card-header">
+                        <h6 class="mb-0">模拟状态</h6>
+                        <button class="close-card-btn" id="closeInfoCard">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                    <div class="info-card-content">
+                        <div class="info-item">
+                            <span class="info-label">当前主题</span>
+                            <span class="info-value">城市交通优化</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">事件数量</span>
+                            <span class="info-value">24/50</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">模拟进度</span>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar" role="progressbar" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">状态</span>
+                            <span class="status-badge">运行中</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="simulation-form-panel" id="formPanel">
+                    <div class="form-panel-header">
+                        <div class="header-content">
+                            <button class="panel-toggle-btn" id="toggleFormPanel">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                            <h6 class="panel-title">推演设置</h6>
+                        </div>
+                    </div>
+                
+                    <!-- 顶部导航栏 -->
+                    <div class="panel-nav">
+                        <button class="nav-btn active" data-panel="simulation">
+                            <i class="bi bi-play-circle"></i>
+                            推演参数
+                        </button>
+                        <button class="nav-btn" data-panel="data">
+                            <i class="bi bi-database"></i>
+                            场景设置
+                        </button>
+                        <button class="nav-btn" data-panel="allocation">
+                            <i class="bi bi-diagram-3"></i>
+                            重新分配建议
+                        </button>
+                    </div>
+                
+                    <!-- 内容区域容器 -->
+                    <div class="form-panel-content">
+                        <!-- 1. 推演设置面板 -->
+                        <div class="panel-section active" id="simulationPanel">
+                            <!-- 策略集选择区域 -->
+
+                            <div class="form-section">
+                                <h6 class="section-title">策略集选择</h6>
+                                <div class="strategy-sets-container">
+                                    <!-- 策略集类别 -->
+                                    <div class="sim-categories">
+                                        <ul class="nav nav-tabs categories-list" id="sim_categoryList">
+                                            <!-- 类别将通过 JS 动态加载 -->
+                                        </ul>
+                                    </div>
+                        
+                                    <!-- 策略集数据表格 -->
+                                    <div class="strategy-data-table">
+                                        <table class="main-data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="checkbox-col">
+                                                        <div class="checkbox-wrapper">
+                                                            <input type="checkbox" class="form-check-input" id="selectAllSituations">
+                                                        </div>
+                                                    </th>
+                                                    <th>情势名称</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="sim_dataTable">
+                                                <!-- 情势数据将通过 JS 动态加载 -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-section">
+                                <h6 class="section-title">实时数据选择</h6>
+                                <!-- 数据表格 -->
+                                <div class="data-table-container" id="simulationFiles">
+                                    <div class="sim-categories">
+                                        <ul class="sim-nav-tabs categories-list">
+                                            <!-- 类别将通过 JS 动态加载 -->
+                                        </ul>
+                                    </div>
+
+                                    <!-- 搜索和上传区域 -->
+                                    <div class="data-controls mb-3">
+                                        <div class="search-box">
+                                            <i class="bi bi-search"></i>
+                                            <input type="text" placeholder="搜索数据文件..." class="form-control form-control-sm">
+                                        </div>
+                                        <button id="sim-upload-btn" class="btn btn-outline-primary">
+                                            <i class="bi bi-upload"></i> 上传数据
+                                        </button>
+                                    </div>
+                                    
+                                    <table class="main-data-table">
+                                        <thead>
+                                            <tr>
+                                                <th class="checkbox-col">
+                                                    <div class="checkbox-wrapper">
+                                                        <input type="checkbox" class="form-check-input" id="selectAllMain">
+                                                    </div>
+                                                </th>
+                                                <th>文件名</th>
+                                                <th>类型</th>
+                                                <th>更新时间</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+            
+                                        </tbody>
+                                    </table>
+                                </div>
+                            
+                                <!-- 选中项信息 -->
+                                <div class="selection-info">
+                                    已选择 <span class="selected-count">0</span> 个文件
+                                </div>
+                            </div>
+                        </div>
+                
+                        <!-- 2. 数据设置面板 -->
+                        <div class="panel-section" id="dataPanel">
+                            <!-- 数据源配置 -->
+                            
+                
+                            <!-- 数据过滤 -->
+                            <div class="form-section">
+                                <h6 class="section-title">数据过滤</h6>
+                                <div class="form-group">
+                                    <label>过滤条件</label>
+                                    <div class="filter-tags">
+                                        <span class="filter-tag">
+                                            交通流量 > 1000
+                                            <i class="bi bi-x"></i>
+                                        </span>
+                                        <span class="filter-tag">
+                                            拥堵指数 > 0.8
+                                            <i class="bi bi-x"></i>
+                                        </span>
+                                        <button class="add-filter-btn">
+                                            <i class="bi bi-plus"></i>
+                                            添加条件
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <h6 class="section-title">基础设置</h6>
+                                <div class="form-group">
+                                    <label>决策根节点选择</label>
+                                    <select class="form-select form-select-sm" id="simulationDuration">
+                                        <option value="30">A</option>
+                                        <option value="60">A</option>
+                                        <option value="120">B</option>
+                                        <option value="240">B</option>
+                                        <option value="480">C</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>更新频率</label>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <input type="range" class="form-range" id="updateFrequency" 
+                                               min="1" max="10" value="5">
+                                        <span class="frequency-value">5秒</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>模拟速度</label>
+                                    <div class="speed-buttons">
+                                        <button class="speed-btn active" data-speed="1">x1</button>
+                                        <button class="speed-btn" data-speed="2">x2</button>
+                                        <button class="speed-btn" data-speed="4">x4</button>
+                                        <button class="speed-btn" data-speed="8">x8</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        
+                            <!-- 场景设置 -->
+                            <div class="form-section">
+                                <h6 class="section-title">场景设置</h6>
+                                <div class="form-group">
+                                    <label>天气条件</label>
+                                    <select class="form-select form-select-sm" id="weatherCondition">
+                                        <option value="sunny">晴天</option>
+                                        <option value="rainy">雨天</option>
+                                        <option value="snowy">雪天</option>
+                                        <option value="foggy">雾天</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>时段选择</label>
+                                    <select class="form-select form-select-sm" id="timeSlot">
+                                        <option value="morning_peak">早高峰 (7:00-9:00)</option>
+                                        <option value="evening_peak">晚高峰 (17:00-19:00)</option>
+                                        <option value="normal">平峰期</option>
+                                        <option value="night">夜间</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="specialEvent">
+                                        <label class="form-check-label" for="specialEvent">
+                                            特殊事件模式
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <!-- 高级选项 -->
+                            <div class="form-section">
+                                <h6 class="section-title">高级选项</h6>
+                                <div class="form-group">
+                                    <label>推演模式</label>
+                                    <div class="mode-selector">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="simulationMode" id="modeBasic" checked>
+                                            <label class="form-check-label" for="modeBasic">
+                                                基础模式
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="simulationMode" id="modeAdvanced">
+                                            <label class="form-check-label" for="modeAdvanced">
+                                                高级模式
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="autoAdjust">
+                                        <label class="form-check-label" for="autoAdjust">
+                                            启用自动参数调整
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="realTimeData">
+                                        <label class="form-check-label" for="realTimeData">
+                                            接入实时数据
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                
+                        <!-- 3. 重新分配建议面板 -->
+                        <div class="panel-section" id="allocationPanel">
+                            <!-- 资源概览 -->
+                            <div class="form-section">
+                                <h6 class="section-title">资源概览</h6>
+                                <div class="resource-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-label">当前负载</div>
+                                        <div class="stat-value">78%</div>
+                                        <div class="stat-chart"></div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-label">资源利用率</div>
+                                        <div class="stat-value">65%</div>
+                                        <div class="stat-chart"></div>
+                                    </div>
+                                </div>
+                            </div>
+                
+                            <!-- 分配建议 -->
+                            <div class="form-section">
+                                <h6 class="section-title">分配建议</h6>
+                                <div class="allocation-list">
+                                    <div class="allocation-item">
+                                        <div class="item-header">
+                                            <span class="item-title">建议 #1</span>
+                                            <span class="improvement-badge">+15%</span>
+                                        </div>
+                                        <div class="item-content">
+                                            <p>将 A 区域 30% 的交通流量转移至 B 区域</p>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-sm btn-outline-primary">应用</button>
+                                                <button class="btn btn-sm btn-outline-secondary">详情</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="simulation-footer">
+                        <div class="footer-content">
+                            <div class="footer-actions">
+                                <!-- <button class="btn btn-outline-secondary" id="resetSettings">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    重置设置
+                                </button> -->
+                                <button class="btn btn-primary" id="startSimulation">
+                                    <i class="bi bi-play-fill"></i>
+                                    开始推演
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+                <!-- 显示面板的按钮 -->
+                <button class="show-panel-btn" id="showFormPanelBtn">
+                    <i class="bi bi-gear-fill"></i>
+                </button>
+            
+            </div>
+
+            <!-- 对话框 -->
+            <div class="strategy-chat-container">
+                <div class="strategy-chat-footer" id="strategyFooter">
+                    <div class="strategy-input-container">
+                        <div class="input-tips">按 Shift + Enter 换行 | Enter 发送</div>
+                        <textarea 
+                            class="strategy-input" 
+                            id="str_case_tips" 
+                            placeholder="推演指令..."
+                            rows="1"
+                            data-min-rows="1"
+                        ></textarea>
+                        <button class="strategy-submit-btn" title="发送">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+        
+
+<!-- <script src="https://cdn.bootcss.com/jquery/3.3.1/jquery.js"></script> -->
+<script src="{% static 'js/jquery.js' %}"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/bootstrap.js' %}"></script>
+<script src="{% static 'js/bootstrap-table.min.js' %}"></script>
+<script src="{% static 'js/strategy-center.js' %}" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap-table/1.20.2/bootstrap-table.js"></script> -->
+<!-- Latest compiled and minified JavaScript -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/js/bootstrap-select.min.js"></script>
+<!-- (Optional) Latest compiled and minified JavaScript translation files -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.10.0/js/i18n/defaults-zh_CN.min.js"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>
+
+<!-- 连线 -->
+<script src="https://cdn.jsdelivr.net/npm/leader-line/leader-line.min.js"></script>
+
+</body>
+<script type="text/javascript">
+
+// 创建一个全局的应用程序命名空间
+window.AppControls = {
+    // 存储所有共享函数和状态
+    switchPanel: null,
+    initializeMetricChart: null,
+    updateMetricChart: null
+};
+
+// 场景设置的窗户动作
+document.addEventListener('DOMContentLoaded', () => {
+    // // 面板基础控制
+    // const formPanel = document.getElementById('formPanel');
+    // const toggleBtn = document.getElementById('toggleFormPanel');
+    // const showPanelBtn = document.getElementById('showFormPanelBtn');
+    
+    // // 导航和内容面板
+    // const navButtons = document.querySelectorAll('.panel-nav .nav-btn');
+    // const panelSections = document.querySelectorAll('.panel-section');
+    
+    // // 面板切换逻辑
+    // function switchPanel(panelId) {
+    //     // 更新导航按钮状态
+    //     navButtons.forEach(btn => {
+    //         btn.classList.toggle('active', btn.dataset.panel === panelId);
+    //     });
+        
+    //     // 更新面板显示状态
+    //     panelSections.forEach(panel => {
+    //         panel.classList.toggle('active', panel.id === `${panelId}Panel`);
+    //     });
+        
+    //     // 保存当前激活的面板
+    //     localStorage.setItem('activePanelId', panelId);
+    // }
+    
+    // // 为导航按钮添加点击事件
+    // navButtons.forEach(btn => {
+    //     btn.addEventListener('click', () => {
+    //         switchPanel(btn.dataset.panel);
+    //     });
+    // });
+
+    // // 面板显示/隐藏控制
+    // toggleBtn?.addEventListener('click', () => {
+    //     formPanel.classList.add('hiding');
+    //     localStorage.setItem('formPanelHidden', 'true');
+        
+    //     setTimeout(() => {
+    //         formPanel.classList.add('hidden');
+    //         showPanelBtn.classList.add('visible');
+    //     }, 300);
+    // });
+    
+    // showPanelBtn?.addEventListener('click', () => {
+    //     formPanel.classList.remove('hidden');
+    //     showPanelBtn.classList.remove('visible');
+    //     localStorage.setItem('formPanelHidden', 'false');
+        
+    //     formPanel.offsetHeight; // 强制重绘
+    //     formPanel.classList.remove('hiding');
+    // });
+
+    // window.dataFile = new DataFile();
+
+    // 数据设置面板特定功能
+    initializeDataPanel();
+    initializeMetricCharts();
+    initializePanelControls();
+    
+    // 重新分配建议面板特定功能
+    initializeAllocationPanel();
+
+    // 工具栏
+    const showInfoCard = document.getElementById('showInfoCard');
+    const closeInfoCard = document.getElementById('closeInfoCard');
+    const infoCard = document.getElementById('infoCard');
+
+    showInfoCard.addEventListener('click', () => {
+        if (infoCard.style.display === 'none') {
+            infoCard.style.display = 'block';
+            showInfoCard.classList.add('active');
+        } else {
+            infoCard.style.display = 'none';
+            showInfoCard.classList.remove('active');
+        }
+    });
+
+    closeInfoCard.addEventListener('click', () => {
+        infoCard.style.display = 'none';
+        showInfoCard.classList.remove('active');
+    });
+
+
+    // // 策略集
+    // // 模拟策略集数据
+    // const mockStrategies = [
+    //     { id: 1, name: '城市交通优化策略', updateTime: '2024-03-15 14:30' },
+    //     { id: 2, name: '应急响应预案', updateTime: '2024-03-14 09:15' },
+    //     // ... 更多策略集
+    // ];
+
+    // // 初始化渲染
+    // renderStrategySets(mockStrategies);
+
+    // // 渲染策略集列表
+    // function renderStrategySets(strategies) {
+    //     const tbody = document.querySelector('#simulationStrategies tbody');
+    //     tbody.innerHTML = strategies.map(strategy => `
+    //         <tr>
+    //             <td class="checkbox-col">
+    //                 <div class="checkbox-wrapper">
+    //                     <input type="checkbox" class="form-check-input" data-id="${strategy.id}">
+    //                 </div>
+    //             </td>
+    //             <td>${strategy.name}</td>
+    //             <td>${strategy.updateTime}</td>
+    //             <td>
+    //                 <button class="strategy-action-btn" title="查看详情">
+    //                     <i class="bi bi-eye"></i>
+    //                 </button>
+    //                 <button class="strategy-action-btn" title="编辑">
+    //                     <i class="bi bi-pencil"></i>
+    //                 </button>
+    //                 <button class="strategy-action-btn" title="删除">
+    //                     <i class="bi bi-trash"></i>
+    //                 </button>
+    //             </td>
+    //         </tr>
+    //     `).join('');
+    // }
+
+    
+    // // 处理全选功能
+    // const selectAllCheckbox = document.getElementById('selectAllStrategies');
+    // selectAllCheckbox?.addEventListener('change', function() {
+    //     const checkboxes = document.querySelectorAll('#simulationStrategies tbody input[type="checkbox"]');
+    //     checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+    //     updateSelectedCount();
+    // });
+
+    // // 更新选中计数
+    // function updateSelectedCount() {
+    //     const selectedCount = document.querySelectorAll('#simulationStrategies tbody input[type="checkbox"]:checked').length;
+    //     document.querySelector('#simulationStrategies .selected-count').textContent = selectedCount;
+    // }
+
+    // // 监听单个复选框变化
+    // document.querySelector('#simulationStrategies tbody')?.addEventListener('change', function(e) {
+    //     if (e.target.type === 'checkbox') {
+    //         updateSelectedCount();
+    //     }
+    // });
+    
+});
+
+// });
+$(document).on("show.bs.modal", ".modal", function() {
+    // draggable 属性规定元素是否可拖动
+    $(this).draggable({
+        handle: ".modal-header", // 只能点击头部拖动
+        cursor: 'move' //光标呈现为指示链接的指针（一只手）,
+    });
+    $(this).css("overflow", "hidden"); // 防止出现滚动条，出现的话，你会把滚动条一起拖着走的
+});
+
+// 解决403报错
+function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = jQuery.trim(cookies[i]);
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue =   decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+var csrftoken = getCookie('csrftoken');
+function csrfSafeMethod(method) {
+    // these HTTP methods do not require CSRF protection
+    return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+}
+$.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }
+});
+// 解决403报错
+    
+(function() {
+$(function() {
+    var sidebar = $(".sidebar");
+    var contentOverlay = $(".content-overlay"); // 获取内容遮罩层
+    var icon = $("#justify-icon");
+    
+    var collapseMyMenu, expandMyMenu, hideMenuTexts, showMenuTexts;
+    expandMyMenu = function() {
+        return $("nav.sidebar").removeClass("sidebar-menu-collapsed").addClass("sidebar-menu-expanded");
+    };
+    collapseMyMenu = function() {
+        return $("nav.sidebar").removeClass("sidebar-menu-expanded").addClass("sidebar-menu-collapsed");
+    };
+
+    return $("#justify-icon").click(function(e) {
+        if ($(this).parent("nav.sidebar").hasClass("sidebar-menu-collapsed")) {
+            expandMyMenu();
+            $("#overlay").css({width: "800px"}); // 打开幕布
+            $(".content-overlay").show(); // 显示内容遮罩层
+            $(this).css({
+                transform: "rotate(90deg)",
+                color: "white",
+                fontSize: "24px",
+                fontStyle: "normal",
+                display: "block"
+            });
+        } else if ($(this).parent("nav.sidebar").hasClass("sidebar-menu-expanded")) {
+            collapseMyMenu();
+            $("#overlay").css({width: "0"}); // 关闭幕布
+            $(".content-overlay").hide(); // 隐藏内容遮罩层
+            $(this).css({
+                transform: "rotate(180deg)",
+                color: "white",
+                fontSize: "24px",
+                fontStyle: "normal",
+                display: "block"
+            });
+
+        }
+        return false;
+    });
+});
+}).call(this);
+
+$(document).ready(function() {
+var sidebar = $(".sidebar");
+var contentOverlay = $("#content-overlay"); // 获取内容遮罩层
+var icon = $("#justify-icon");
+// 为内容遮罩层添加点击事件
+contentOverlay.on("click", function() {
+    // 如果扩展菜单是打开状态，执行缩回菜单的操作
+    if (sidebar.hasClass("sidebar-menu-expanded")) {
+        $("nav.sidebar").removeClass("sidebar-menu-expanded").addClass("sidebar-menu-collapsed");
+        $("#overlay").css({width: "0"}); // 关闭幕布
+        $(".content-overlay").hide(); // 隐藏内容遮罩层
+        icon.css({
+            transform: "rotate(180deg)",
+            color: "white",
+            fontSize: "24px",
+            fontStyle: "normal",
+            display: "block"
+        });
+    }
+});
+})
+
+window.onload=function(){
+    strID = $("#strID").html();
+    consID = $("#consID").html();
+    // 获取所有策略
+    $.ajax({
+        type: "POST",
+        url: "http://127.0.0.1:8111/Aspire/GetAllStrategy_for_cons/",
+        data: {
+            'constitution_id': consID,
+        },
+        dataType: 'json',
+        success: function(result) {
+            strategies = result['strategy_list']
+            const strategyList = document.getElementById('strategy_set_list');
+            // 清空现有列表（保留添加按钮）
+            strategyList.innerHTML = '';
+
+            // 添加策略列表项
+            strategies.forEach(strategy => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <a href="http://127.0.0.1:8111/Aspire/StrategyView/${strategy.ID}/" class="strategy-link">
+                        ${strategy.strategy_name}
+                    </a>
+                    <hr>
+                `;
+                strategyList.appendChild(li);
+
+                // 如果是当前页面，添加高亮类
+                if (strID == strategy.ID) {
+                    li.className = 'rc_strategy_page_active';
+                }
+            });
+        }
+    })
+
+}
+
+
+
+// 数据设置面板初始化
+function initializeDataPanel() {
+    // 过滤标签处理
+    const filterTags = document.querySelectorAll('.filter-tag');
+    const addFilterBtn = document.querySelector('.add-filter-btn');
+    
+    // 删除过滤标签
+    filterTags.forEach(tag => {
+        const deleteBtn = tag.querySelector('i');
+        deleteBtn?.addEventListener('click', () => {
+            tag.remove();
+        });
+    });
+    
+    // 添加新的过滤条件
+    addFilterBtn?.addEventListener('click', () => {
+        showFilterDialog();
+    });
+    
+    function showFilterDialog() {
+        // 这里可以实现添加过滤条件的弹窗逻辑
+        const filterCondition = prompt('请输入过滤条件：');
+        if (filterCondition) {
+            addFilterTag(filterCondition);
+        }
+    }
+    
+    function addFilterTag(condition) {
+        const tag = document.createElement('span');
+        tag.className = 'filter-tag';
+        tag.innerHTML = `
+            ${condition}
+            <i class="bi bi-x"></i>
+        `;
+        
+        // 添加删除功能
+        tag.querySelector('i').addEventListener('click', () => tag.remove());
+        
+        // 插入到添加按钮之前
+        addFilterBtn.parentNode.insertBefore(tag, addFilterBtn);
+    }
+}
+
+// 重新分配建议面板初始化
+function initializeAllocationPanel() {
+    const allocationItems = document.querySelectorAll('.allocation-item');
+    
+    allocationItems.forEach(item => {
+        const applyBtn = item.querySelector('.btn-outline-primary');
+        const detailsBtn = item.querySelector('.btn-outline-secondary');
+        
+        // 应用建议
+        applyBtn?.addEventListener('click', function() {
+            this.disabled = true;
+            this.innerHTML = '<i class="bi bi-check"></i> 已应用';
+            this.classList.remove('btn-outline-primary');
+            this.classList.add('btn-success');
+            
+            // 这里可以添加实际应用建议的逻辑
+            simulateAllocationApplication(item);
+        });
+        
+        // 查看详情
+        detailsBtn?.addEventListener('click', () => {
+            showAllocationDetails(item);
+        });
+    });
+    
+    function simulateAllocationApplication(item) {
+        // 模拟应用建议后的效果
+        const badge = item.querySelector('.improvement-badge');
+        if (badge) {
+            badge.style.background = '#e8f5e9';
+            badge.style.color = '#2e7d32';
+        }
+        
+        // 更新资源统计
+        updateResourceStats();
+    }
+    
+    function showAllocationDetails(item) {
+        // 这里可以实现查看详情的弹窗逻辑
+        alert('显示分配建议详情');
+    }
+    
+    function updateResourceStats() {
+        // 更新资源统计图表
+        const statCharts = document.querySelectorAll('.stat-chart');
+        statCharts.forEach(chart => {
+            // 这里可以添加更新图表的逻辑
+        });
+    }
+}
+
+
+// 时间轴控制
+function initializeTimeline() {
+    const speedButtons = document.querySelectorAll('.speed-btn');
+    let currentSpeed = 1;
+    let simulationTime = 0;
+    let timeInterval;
+
+    // 速度控制按钮
+    speedButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            speedButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSpeed = parseInt(btn.textContent.replace('x', ''));
+            updateSimulationSpeed(currentSpeed);
+        });
+    });
+
+    function updateSimulationSpeed(speed) {
+        clearInterval(timeInterval);
+        timeInterval = setInterval(() => {
+            simulationTime += speed;
+            updateTimeDisplay(simulationTime);
+            updateEvents(simulationTime);
+        }, 1000);
+    }
+
+    function updateTimeDisplay(time) {
+        const hours = Math.floor(time / 3600);
+        const minutes = Math.floor((time % 3600) / 60);
+        document.querySelector('.current-time').textContent = 
+            `T+${hours ? hours + 'h' : ''}${minutes}min`;
+    }
+
+    function updateEvents(time) {
+        // 更新事件状态
+        const events = document.querySelectorAll('.event-item');
+        events.forEach(event => {
+            const eventTime = parseInt(event.querySelector('.event-time').textContent.replace('T+', ''));
+            if (eventTime <= time) {
+                event.classList.add('active');
+                event.classList.remove('upcoming');
+            }
+        });
+    }
+
+    // 初始启动
+    updateSimulationSpeed(1);
+}
+
+// 节点状态管理
+function initializeNodes() {
+    const nodes = document.querySelectorAll('.node-card');
+    
+    nodes.forEach(node => {
+        // 添加节点操作事件监听
+        const actionButtons = node.querySelectorAll('.action-btn');
+        actionButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                handleNodeAction(e.target, node);
+            });
+        });
+    });
+
+    function handleNodeAction(button, node) {
+        const action = button.textContent.trim();
+        const nodeTitle = node.querySelector('.node-title').textContent;
+        
+        // 模拟操作响应
+        button.disabled = true;
+        button.innerHTML = '<i class="bi bi-hourglass-split"></i> 处理中...';
+        
+        setTimeout(() => {
+            button.disabled = false;
+            button.textContent = action;
+            // 模拟状态更新
+            updateNodeStatus(node);
+        }, 1500);
+    }
+
+    function updateNodeStatus(node) {
+        const metrics = node.querySelectorAll('.metric-value');
+        metrics.forEach(metric => {
+            const newValue = (Math.random() * 100).toFixed(1);
+            const oldValue = parseFloat(metric.textContent);
+            animateValue(metric, oldValue, newValue, 1000);
+        });
+    }
+}
+
+// 影响关系图
+function initializeImpactDiagram() {
+    // 假设使用 D3.js 或其他图表库
+    const diagramContainer = document.getElementById('impactGraph');
+    if (!diagramContainer) return;
+
+    // 这里可以添加实际的图表初始化代码
+    // 示例使用简单的 Canvas 绘制
+    const canvas = document.createElement('canvas');
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    diagramContainer.appendChild(canvas);
+}
+
+// 实时指标更新
+function initializeMetrics() {
+    const metrics = document.querySelectorAll('.metric-card');
+    
+    metrics.forEach(metric => {
+        const chart = metric.querySelector('.metric-chart');
+        if (chart) {
+            initializeMetricChart(chart);
+        }
+    });
+}
+
+// 启动实时更新
+function startRealTimeUpdates() {
+    setInterval(() => {
+        updateMetrics();
+        updateNodeStatuses();
+    }, 5000);
+}
+
+// 辅助函数：数值动画
+function animateValue(element, start, end, duration) {
+    const range = end - start;
+    const startTime = performance.now();
+    
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        const value = start + (range * progress);
+        element.textContent = value.toFixed(1);
+        
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        }
+    }
+    
+    requestAnimationFrame(update);
+}
+
+// 实时数据更新
+function updateMetrics() {
+    document.querySelectorAll('.metric-value').forEach(metric => {
+        const currentValue = parseFloat(metric.textContent);
+        const newValue = currentValue + (Math.random() - 0.5) * 10;
+        animateValue(metric, currentValue, newValue, 1000);
+    });
+}
+
+function updateNodeStatuses() {
+    document.querySelectorAll('.node-card').forEach(node => {
+        const status = node.querySelector('.node-status');
+        const random = Math.random();
+        
+        if (random < 0.2) { // 20% 概率变为拥堵
+            status.textContent = '拥堵';
+            status.style.backgroundColor = '#ffebee';
+            status.style.color = '#d32f2f';
+            node.classList.add('critical');
+        } else {
+            status.textContent = '正常';
+            status.style.backgroundColor = '#e8f5e9';
+            status.style.color = '#2e7d32';
+            node.classList.remove('critical');
+        }
+    });
+}
+
+
+// 面板控制初始化
+function initializePanelControls() {
+    const formPanel = document.getElementById('formPanel');
+    const toggleBtn = document.getElementById('toggleFormPanel');
+    const showPanelBtn = document.getElementById('showFormPanelBtn');
+    const navButtons = document.querySelectorAll('.panel-nav .nav-btn');
+    const panelSections = document.querySelectorAll('.panel-section');
+
+    // 定义面板切换函数
+    function switchPanel(panelId) {
+        // 更新导航按钮状态
+        navButtons.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.panel === panelId);
+        });
+        
+        // 更新面板显示状态
+        panelSections.forEach(panel => {
+            panel.classList.toggle('active', panel.id === `${panelId}Panel`);
+        });
+        
+        // 保存当前激活的面板
+        localStorage.setItem('activePanelId', panelId);
+    }
+
+    // 将 switchPanel 函数添加到全局命名空间
+    window.AppControls.switchPanel = switchPanel;
+
+    // 为导航按钮添加点击事件
+    navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            window.AppControls.switchPanel(btn.dataset.panel);
+        });
+    });
+
+    // 恢复上次的面板状态
+    const lastActivePanelId = localStorage.getItem('activePanelId') || 'simulation';
+    window.AppControls.switchPanel(lastActivePanelId);
+
+    // 面板显示/隐藏控制
+    toggleBtn?.addEventListener('click', () => {
+        formPanel.classList.add('hiding');
+        localStorage.setItem('formPanelHidden', 'true');
+        
+        setTimeout(() => {
+            formPanel.classList.add('hidden');
+            showPanelBtn.classList.add('visible');
+        }, 300);
+    });
+    
+    showPanelBtn?.addEventListener('click', () => {
+        formPanel.classList.remove('hidden');
+        showPanelBtn.classList.remove('visible');
+        localStorage.setItem('formPanelHidden', 'false');
+        
+        formPanel.offsetHeight; // 强制重绘
+        formPanel.classList.remove('hiding');
+    });
+
+    // 恢复面板显示/隐藏状态
+    const wasHidden = localStorage.getItem('formPanelHidden') === 'true';
+    if (wasHidden) {
+        formPanel.classList.add('hiding', 'hidden');
+        showPanelBtn.classList.add('visible');
+    }
+}
+
+// 指标图表初始化
+function initializeMetricCharts() {
+    const chartContainers = document.querySelectorAll('.metric-chart');
+    
+    chartContainers.forEach((canvas, index) => {
+        try {
+            if (canvas instanceof HTMLCanvasElement) {
+                // 给每个 canvas 设置唯一 ID
+                canvas.id = `metric-chart-${index}`;
+                
+                // 检查并销毁已存在的图表
+                const existingChart = Chart.getChart(canvas);
+                if (existingChart) {
+                    existingChart.destroy();
+                }
+                
+                initializeMetricChart(canvas);
+            } else {
+                console.warn('Chart container is not a canvas element:', canvas);
+            }
+        } catch (error) {
+            console.error('Error initializing chart:', error);
+            createFallbackChart(canvas);
+        }
+    });
+}
+
+// 单个指标图表初始化
+function initializeMetricChart(canvas) {
+    if (!canvas || !(canvas instanceof HTMLCanvasElement)) {
+        console.warn('Invalid canvas element');
+        return;
+    }
+
+    try {
+        if (typeof Chart !== 'undefined') {
+            // 检查并销毁已存在的图表
+            const existingChart = Chart.getChart(canvas);
+            if (existingChart) {
+                existingChart.destroy();
+            }
+
+            // 设置画布大小
+            canvas.style.width = '100%';
+            canvas.style.height = '40px';
+            
+            const ctx = canvas.getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 10}, (_, i) => i + 1),
+                    datasets: [{
+                        data: Array.from({length: 10}, () => Math.random() * 100),
+                        borderColor: '#2196f3',
+                        borderWidth: 1.5,
+                        fill: true,
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false
+                        },
+                        y: {
+                            display: false,
+                            min: 0,
+                            max: 100
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Error creating chart:', error);
+        createFallbackChart(canvas);
+    }
+}
+
+// 更新图表数据
+function updateMetricChart(canvas, newData) {
+    if (typeof Chart !== 'undefined' && canvas instanceof HTMLCanvasElement) {
+        // 获取现有图表实例
+        const chart = Chart.getChart(canvas);
+        if (chart) {
+            chart.data.datasets[0].data = newData;
+            chart.update('none'); // 使用 'none' 来禁用动画
+        }
+    }
+}
+
+// 清理图表实例
+function destroyCharts() {
+    const charts = document.querySelectorAll('.metric-chart');
+    charts.forEach(canvas => {
+        const chart = Chart.getChart(canvas);
+        if (chart) {
+            chart.destroy();
+        }
+    });
+}
+
+
+// 在页面卸载时清理图表
+window.addEventListener('beforeunload', destroyCharts);
+
+class SimulationManager {
+    constructor() {
+        // 初始化属性
+        this.sim_categoryList = document.getElementById('sim_categoryList');
+        this.sim_dataTable = document.getElementById('sim_dataTable');
+        this.sim_currentCategoryId = null;
+        this.sim_selectedSituations = new Set();
+
+        // 绑定事件
+        this.bindEvents();
+        
+        // 加载初始数据
+        this.loadSimCategories();
+    }
+
+    // 绑定事件
+    bindEvents() {
+        // 全选/取消全选
+        const selectAllCheckbox = document.getElementById('selectAllSituations');
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', (e) => {
+                const checkboxes = this.sim_dataTable.querySelectorAll('input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = e.target.checked;
+                    const situationId = checkbox.dataset.situationId;
+                    if (e.target.checked) {
+                        this.sim_selectedSituations.add(situationId);
+                    } else {
+                        this.sim_selectedSituations.delete(situationId);
+                    }
+                });
+            });
+        }
+
+        // 单个选择框变化
+        if (this.sim_dataTable) {
+            this.sim_dataTable.addEventListener('change', (e) => {
+                if (e.target.type === 'checkbox') {
+                    const situationId = e.target.dataset.situationId;
+                    if (e.target.checked) {
+                        this.sim_selectedSituations.add(situationId);
+                    } else {
+                        this.sim_selectedSituations.delete(situationId);
+                    }
+                }
+            });
+        }
+    }
+
+    // 加载策略集类别
+    async loadSimCategories() {
+        try {
+            const response = await fetch('http://127.0.0.1:8111/Aspire/GetStrategySets/');
+            
+            // 检查响应状态
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            if (data.code === 200 && data.strategy_sets && data.strategy_sets.length > 0) {
+                // 渲染策略集列表
+                this.sim_categoryList.innerHTML = data.strategy_sets.map((set, index) => `
+                    <li class="nav-item">
+                        <a class="nav-link" 
+                           href="javascript:void(0);"
+                           data-category-id="${set.ID}">
+                            <span class="category-name">${set.strategy_name}</span>
+                        </a>
+                    </li>
+                `).join('');
+
+                // 绑定类别切换事件
+                this.sim_categoryList.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        
+                        // 更新激活状态
+                        this.sim_categoryList.querySelectorAll('.nav-link')
+                            .forEach(l => l.classList.remove('active'));
+                        link.classList.add('active');
+
+                        // 加载该策略集的情势
+                        const categoryId = link.dataset.categoryId;
+                        this.sim_currentCategoryId = categoryId;
+                        
+                        try {
+                            const response = await fetch(
+                                `http://127.0.0.1:8111/Aspire/GetStrategySituations/?strategy_set_id=${categoryId}`
+                            );
+                            
+                            if (!response.ok) throw new Error('Network response was not ok');
+                            const data = await response.json();
+
+                            if(data.code === 200) {
+                                if(data.situations.length === 0){
+                                    this.sim_dataTable.innerHTML = `
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted py-4">
+                                            <div class="empty-state">
+                                                <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                                <p class="mt-2">暂无情势</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                                return;
+                                }else {
+                                    this.sim_dataTable.innerHTML = data.situations.map(situation => `
+                                        <tr>
+                                            <td class="checkbox-col">
+                                                <div class="checkbox-wrapper">
+                                                    <input type="checkbox" class="form-check-input" 
+                                                           data-situation-id="${situation.id}"
+                                                           ${this.sim_selectedSituations.has(situation.id) ? 'checked' : ''}>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="situation-name">
+                                                    <span title="${situation.name}">${situation.name}</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('');
+                                }
+                            }
+                        } catch (error) {
+                            console.error('Error loading situations:', error);
+                            this.sim_dataTable.innerHTML = `
+                                <tr>
+                                    <td colspan="2" class="text-center text-danger py-4">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        加载情势失败，请稍后重试
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                    });
+                });
+
+                // 自动选择第一个有情势的策略集
+                for (const set of data.strategy_sets) {
+                    const response = await fetch(
+                        `http://127.0.0.1:8111/Aspire/GetStrategySituations/?strategy_set_id=${set.id}`
+                    );
+                    const situationData = await response.json();
+                    
+                    if (situationData.code === 200 && situationData.situations.length > 0) {
+                        // 找到有情势的策略集，激活它
+                        const link = this.sim_categoryList.querySelector(`[data-category-id="${set.id}"]`);
+                        if (link) {
+                            link.click();
+                            break;
+                        }
+                    }
+                }
+
+                // 如果没有找到有情势的策略集，选择第一个
+                if (!this.sim_categoryList.querySelector('.nav-link.active')) {
+                    const firstLink = this.sim_categoryList.querySelector('.nav-link');
+                    if (firstLink) firstLink.click();
+                }
+
+            } else {
+                // 处理没有策略集的情况
+                this.sim_categoryList.innerHTML = `
+                    <li class="nav-item">
+                        <span class="nav-link text-muted">暂无策略集</span>
+                    </li>
+                `;
+                
+                this.sim_dataTable.innerHTML = `
+                    <tr>
+                        <td colspan="2" class="text-center text-muted py-4">
+                            <div class="empty-state">
+                                <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                <p class="mt-2">请先创建策略集</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        } catch (error) {
+            console.error('Error loading strategy sets:', error);
+            this.sim_categoryList.innerHTML = `
+                <li class="nav-item">
+                    <span class="nav-link text-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        加载失败
+                    </span>
+                </li>
+            `;
+        }
+    }
+
+    // 加载情势列表
+    // async loadSimSituations(strategySetId) {
+    //     // 参数验证
+    //     if (!strategySetId) {
+    //         console.error('Invalid strategy set ID');
+    //         return;
+    //     }
+
+    //     try {
+    //         const response = await fetch(
+    //             `http://127.0.0.1:8111/Aspire/GetStrategySituations/?strategy_set_id=${strategySetId}`
+    //         );
+            
+    //         // 检查响应状态
+    //         if (!response.ok) {
+    //             throw new Error(`HTTP error! status: ${response.status}`);
+    //         }
+
+    //         const data = await response.json();
+
+    //         if (data.code === 200) {
+    //             console.log(data.situations,'data.situations');
+    //             if(data.situations.length === 0){
+    //                 this.sim_dataTable.innerHTML = `
+    //                 <tr>
+    //                     <td colspan="2" class="text-center text-muted py-4">
+    //                         <div class="empty-state">
+    //                             <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+    //                             <p class="mt-2">暂无情势</p>
+    //                         </div>
+    //                     </td>
+    //                 </tr>
+    //             `;
+    //             return;
+    //             }else {
+    //                 this.renderSimSituations(data.situations);
+    //             }
+    //         } else {
+    //             throw new Error(data.message || '加载情势失败');
+    //         }
+    //     } catch (error) {
+    //         console.error('Error loading situations:', error);
+    //         this.sim_dataTable.innerHTML = `
+    //             <tr>
+    //                 <td colspan="2" class="text-center text-danger py-4">
+    //                     <i class="bi bi-exclamation-circle"></i>
+    //                     加载情势失败，请稍后重试
+    //                 </td>
+    //             </tr>
+    //         `;
+    //     }
+    // }
+
+    // 渲染策略集类别
+    renderSimCategories(strategySets) {
+        if (!this.sim_categoryList) return;
+
+        this.sim_categoryList.innerHTML = strategySets.map((set, index) => `
+            <li class="nav-item">
+                <a class="nav-link ${index === 0 ? 'active' : ''}" 
+                   href="javascript:void(0);"
+                   data-category-id="${set.ID}">
+                    <span class="category-name">${set.strategy_name}</span>
+                </a>
+            </li>
+        `).join('');
+
+        // 绑定类别切换事件
+        this.bindSimCategoryEvents();
+    }
+
+    // 绑定类别切换事件
+    bindSimCategoryEvents() {
+        this.sim_categoryList.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // 更新激活状态
+                this.sim_categoryList.querySelectorAll('.nav-link')
+                    .forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                // 加载该策略集的情势
+                const categoryId = link.dataset.categoryId;
+                this.sim_currentCategoryId = categoryId;
+                // this.loadSimSituations(categoryId);
+            });
+        });
+    }
+
+    
+
+    // 渲染情势列表
+    renderSimSituations(situations) {
+        if (!this.sim_dataTable) return;
+
+        this.sim_dataTable.innerHTML = situations.map(situation => `
+            <tr>
+                <td class="checkbox-col">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" class="form-check-input" 
+                               data-situation-id="${situation.id}"
+                               ${this.sim_selectedSituations.has(situation.id) ? 'checked' : ''}>
+                    </div>
+                </td>
+                <td>
+                    <div class="situation-name">
+                        <span title="${situation.name}">${situation.name}</span>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('.strategy-sets-container')) {
+        window.simulationManager = new SimulationManager();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const startSimulationBtn = document.getElementById('startSimulation');
+
+    startSimulationBtn.addEventListener('click', collectAllData);
+
+    function collectAllData() {
+        // 收集所有页面的数据
+        const simulationData = {
+            // 1. 推演设置面板数据
+            settings: {
+                selectedStrategySets: getSelectedStrategySets(),
+                selectedSituations: getSelectedSituations()
+            },
+
+            // 2. 实时数据面板数据
+            realTimeData: {
+                selectedCategories: getSelectedDataCategories(),
+                selectedFiles: getSelectedDataFiles()
+            },
+
+            // 3. 推演参数面板数据
+            parameters: getSimulationParameters()
+        };
+
+        console.log('收集的推演数据:', simulationData);
+        return simulationData;
+    }
+
+    function getSelectedStrategySets() {
+        // 获取选中的策略集
+        const selectedSets = [];
+        if (window.simulationManager) {
+            const activeLink = document.querySelector('.nav-link.active');
+            if (activeLink) {
+                selectedSets.push({
+                    id: activeLink.dataset.categoryId,
+                    name: activeLink.querySelector('.category-name').textContent
+                });
+            }
+        }
+        return selectedSets;
+    }
+
+    function getSelectedSituations() {
+        // 获取选中的情势
+        const selectedSituations = [];
+        if (window.simulationManager) {
+            const checkboxes = document.querySelectorAll('#sim_dataTable input[type="checkbox"]:checked');
+            checkboxes.forEach(checkbox => {
+                selectedSituations.push({
+                    id: checkbox.dataset.situationId,
+                    name: checkbox.closest('tr').querySelector('.situation-name span').textContent
+                });
+            });
+        }
+        return selectedSituations;
+    }
+
+    function getSelectedDataCategories() {
+        // 获取选中的数据类别
+        const selectedCategories = [];
+        const activeCategory = document.querySelector('.data-categories .category-item.active');
+        if (activeCategory) {
+            selectedCategories.push({
+                id: activeCategory.dataset.categoryId,
+                name: activeCategory.textContent.trim()
+            });
+        }
+        return selectedCategories;
+    }
+
+    function getSelectedDataFiles() {
+        // 获取选中的数据文件
+        const selectedFiles = [];
+        const checkedFiles = document.querySelectorAll('.data-table input[type="checkbox"]:checked');
+        checkedFiles.forEach(checkbox => {
+            const row = checkbox.closest('tr');
+            selectedFiles.push({
+                id: checkbox.dataset.fileId,
+                name: row.querySelector('.file-name')?.textContent.trim()
+            });
+        });
+        return selectedFiles;
+    }
+
+    function getSimulationParameters() {
+        // 获取推演参数（根据实际参数字段调整）
+        const parameters = {};
+        // 遍历所有参数输入框
+        document.querySelectorAll('.parameter-input').forEach(input => {
+            parameters[input.name] = input.value;
+        });
+        return parameters;
+    }
+
+    function resetAllSettings() {
+        // 重置所有设置
+        if (confirm('确定要重置所有设置吗？')) {
+            // 1. 重置策略集选择
+            const activeStrategySet = document.querySelector('.nav-link.active');
+            if (activeStrategySet) {
+                activeStrategySet.classList.remove('active');
+            }
+
+            // 2. 重置情势选择
+            const situationCheckboxes = document.querySelectorAll('#sim_dataTable input[type="checkbox"]');
+            situationCheckboxes.forEach(checkbox => checkbox.checked = false);
+
+            // 3. 重置数据类别选择
+            const activeDataCategory = document.querySelector('.data-categories .category-item.active');
+            if (activeDataCategory) {
+                activeDataCategory.classList.remove('active');
+            }
+
+            // 4. 重置数据文件选择
+            const fileCheckboxes = document.querySelectorAll('.data-table input[type="checkbox"]');
+            fileCheckboxes.forEach(checkbox => checkbox.checked = false);
+
+            // 5. 重置参数设置
+            const parameterInputs = document.querySelectorAll('.parameter-input');
+            parameterInputs.forEach(input => {
+                input.value = input.defaultValue || '';
+            });
+
+            // 6. 清空已选集合
+            if (window.simulationManager) {
+                window.simulationManager.sim_selectedSituations.clear();
+            }
+        }
+    }
+});
+
+</script>
+</html>
